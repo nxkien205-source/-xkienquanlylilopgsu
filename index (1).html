@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Quản lý Lớp học & Chấm bài (Đồng bộ trực tuyến)</title>
+  <style>
+    :root {
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --text-main: #2d3139;
+      --text-muted: #7a828e;
+      --border-color: #e2e5ec;
+      --accent-green: #536646;
+      --accent-green-hover: #425237;
+      --badge-bg: #eef0f4;
+      --badge-text: #59606d;
+      --pill-bg: #f8f9fb;
+      --pill-border: #dcdfe6;
+      --danger: #d9534f;
+      --primary: #2b6cb0;
+      --warning-bg: #fff8e6;
+      --warning-border: #f5d98e;
+      --warning-text: #8a5a00;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      max-width: 1360px;
+      margin: 0 auto 14px auto;
+      background: var(--bg-card);
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a202c;
+    }
+
+    .cloud-sync-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sync-badge.synced {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .sync-badge.syncing {
+      background: #fef9c3;
+      color: #a16207;
+    }
+
+    .sync-badge.error {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .student-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8f9fb;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .student-selector select {
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f1f3f5;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #fff;
+      border-color: var(--accent-green);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-green-hover);
+    }
+
+    .btn-blue {
+      background: #ebf4ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    .btn-blue:hover {
+      background: #dbeafe;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #f3c6c4;
+      background: #fff;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fdf2f2;
+      border-color: var(--danger);
+    }
+
+    .btn-lock {
+      background: #fff8e6;
+      border-color: #f3d179;
+      color: #8a5a00;
+      font-weight: 600;
+    }
+
+    .btn-lock.unlocked {
+      background: #e6f4ea;
+      border-color: #a8dab5;
+      color: #1e7e34;
+    }
+
+    .readonly-banner {
+      max-width: 1360px;
+      margin: 0 auto 14px auto;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .readonly-banner.hidden {
+      display: none;
+    }
+
+    .session-switcher-bar {
+      max-width: 1360px;
+      margin: 0 auto 18px auto;
+      background: var(--bg-card);
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .session-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .session-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: #f8f9fb;
+      color: #4a505c;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .session-tab:hover {
+      background: #edf0f5;
+    }
+
+    .session-tab.active {
+      background: var(--accent-green);
+      color: #fff;
+      border-color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .session-tab-add {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px dashed var(--accent-green);
+      background: #f3f6f1;
+      color: var(--accent-green);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .session-tab-add:hover {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    .session-nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sessions-grid {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      gap: 20px;
+    }
+
+    .sessions-grid.single-view {
+      grid-template-columns: minmax(0, 860px);
+      justify-content: center;
+    }
+
+    @media (max-width: 620px) {
+      .sessions-grid,
+      .sessions-grid.single-view {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .session-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 22px 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .add-next-card {
+      background: #fafbf9;
+      border: 2px dashed #c8d1c2;
+      border-radius: 12px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      min-height: 260px;
+      transition: all 0.2s;
+    }
+
+    .add-next-card:hover {
+      border-color: var(--accent-green);
+      background: #f4f7f2;
+    }
+
+    .add-next-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #e8ede4;
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .add-next-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #2d3139;
+    }
+
+    .add-next-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 380px;
+    }
+
+    .add-next-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .title-group {
+      flex: 1;
+    }
+
+    .session-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1f2329;
+      text-transform: uppercase;
+      display: inline;
+      margin-right: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 12px;
+      vertical-align: middle;
+    }
+
+    .status-badge.upcoming {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .session-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .action-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+
+    .action-link:hover {
+      color: #1f2329;
+      background: #f1f3f5;
+    }
+
+    .action-link.delete:hover {
+      color: var(--danger);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4a505c;
+      margin-bottom: 6px;
+    }
+
+    .curriculum-box {
+      font-size: 13px;
+      color: #333842;
+      white-space: pre-line;
+      line-height: 1.55;
+    }
+
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: #3c424d;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn:hover {
+      background: #edf0f5;
+      border-color: #c5cad4;
+    }
+
+    .pill-btn.muted {
+      color: #8c93a0;
+      background: #fafafa;
+    }
+
+    .hw-box {
+      background: #f8f9fa;
+      border: 1px solid #eceef2;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: #7c8390;
+      font-style: italic;
+    }
+
+    .hw-box.has-content {
+      color: #2d3139;
+      font-style: normal;
+      background: #fcfcfd;
+    }
+
+    .submission-panel {
+      background: #f4f8fd;
+      border: 1px solid #d6e4f7;
+      border-radius: 8px;
+      padding: 13px 16px;
+    }
+
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sub-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e4273;
+    }
+
+    .sub-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .sub-status.submitted {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .sub-preview {
+      font-size: 12.5px;
+      color: #334155;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+
+    .sub-preview-empty {
+      font-size: 12px;
+      color: #64748b;
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    .sub-meta-time {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .sub-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sub-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
+
+    .grading-panel {
+      background: #fcfbf9;
+      border: 1px solid #ebe8e1;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .grading-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .grading-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #3a3f47;
+    }
+
+    .attendance-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #e6f4ea;
+      color: #1e7e34;
+    }
+
+    .attendance-tag.absent {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .attendance-tag.late {
+      background: #fef7e0;
+      color: #b06000;
+    }
+
+    .grading-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .grading-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #dcdfe6;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: #1f2329;
+      outline: none;
+    }
+
+    .input-group input:disabled,
+    .comment-group textarea:disabled {
+      background: #f4f5f7;
+      color: #4a505c;
+      cursor: not-allowed;
+    }
+
+    .input-group input:focus,
+    .comment-group textarea:focus {
+      border-color: var(--accent-green);
+    }
+
+    .comment-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .comment-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #dcdfe6;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: #1f2329;
+      resize: vertical;
+      min-height: 62px;
+      outline: none;
+    }
+
+    .save-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-save {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save:hover {
+      background: var(--accent-green-hover);
+    }
+
+    .save-feedback {
+      font-size: 12px;
+      color: #1e7e34;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field {
+      margin-bottom: 10px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #3c424d;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #dcdfe6;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .form-field textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .att-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f2f5;
+      gap: 10px;
+    }
+
+    .att-row:last-child {
+      border-bottom: none;
+    }
+
+    .preview-img-item {
+      position: relative;
+      display: inline-block;
+    }
+
+    .remove-img-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      font-size: 11px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .batch-preview-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #334155;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .guide-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #334155;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .guide-box ol {
+      padding-left: 18px;
+    }
+
+    .code-copy-box {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 11.5px;
+      overflow-x: auto;
+      margin: 8px 0;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="app-title">📚 Quản Lý Lớp Học</div>
+
+      <div class="cloud-sync-box">
+        <span id="syncStatusBadge" class="sync-badge">💾 Chưa kết nối đồng bộ chung</span>
+        <button class="btn" style="padding: 5px 10px; font-size: 12px;" onclick="syncFromCloud(true)" title="Tải lại dữ liệu mới nhất từ máy chủ">🔄 Làm mới</button>
+        <button class="btn edit-only" style="padding: 5px 10px; font-size: 12px;" onclick="openCloudSetupModal()" title="Cài đặt đồng bộ tự động">☁️ Cài đặt đồng bộ</button>
+      </div>
+
+      <div class="student-selector">
+        <span>Học sinh:</span>
+        <select id="studentSelect" onchange="renderAll()"></select>
+        <button class="btn edit-only" style="padding: 3px 8px; font-size: 12px;" onclick="openAddStudentModal()">+ Thêm HS</button>
+        <button class="btn edit-only" style="padding: 3px 8px; font-size: 12px;" onclick="openManageStudentsModal()">Danh sách HS</button>
+        <button class="btn btn-danger-outline edit-only" style="padding: 3px 8px; font-size: 12px;" onclick="deleteCurrentStudent()">Xóa HS</button>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="lockToggleBtn" class="btn btn-lock" onclick="handleLockToggle()">🔒 Chế độ: Chỉ xem</button>
+      <button id="changePinBtn" class="btn edit-only" onclick="openPinSettingsModal()">🔑 Đổi mật mã</button>
+      <button class="btn edit-only" onclick="exportData()">⬇ Xuất JSON</button>
+      <button class="btn edit-only" onclick="triggerImportJson()">⬆ Nhập JSON</button>
+      <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importData(event)">
+      <button class="btn edit-only" onclick="resetDemoData()">↺ Mẫu</button>
+      <button class="btn btn-blue edit-only" onclick="openBatchSessionModal()">📅 Lên lịch nhiều buổi</button>
+      <button class="btn btn-primary edit-only" onclick="openNextSessionModal()">+ Thêm buổi tiếp theo</button>
+    </div>
+  </div>
+
+  <div id="readonlyBanner" class="readonly-banner">
+    <span>👁️ <strong>Đang ở chế độ Chỉ xem:</strong> Học sinh có thể xem nội dung buổi học, <strong>nộp bài tập về nhà</strong> và xem điểm/nhận xét, nhưng không thể chỉnh sửa giáo án hay điểm số.</span>
+    <button class="btn" style="padding: 4px 10px; font-size: 12px;" onclick="openUnlockModal()">Nhập mật mã để sửa</button>
+  </div>
+
+  <div class="session-switcher-bar">
+    <div class="session-tabs" id="sessionTabs"></div>
+    <div class="session-nav-controls">
+      <button class="btn" style="padding: 5px 10px; font-size: 12px;" onclick="stepSession(-1)" title="Buổi trước">◀ Trước</button>
+      <button class="btn" style="padding: 5px 10px; font-size: 12px;" onclick="stepSession(1)" title="Buổi tiếp theo">Sau ▶</button>
+    </div>
+  </div>
+
+  <div class="sessions-grid" id="sessionsGrid"></div>
+
+  <div class="modal-backdrop" id="cloudSetupModal">
+    <div class="modal" style="max-width: 660px;">
+      <div class="modal-header">
+        <h3>☁️ Cài đặt Đồng bộ Chung (Giáo viên sửa → Học sinh thấy ngay)</h3>
+        <button class="close-modal" onclick="closeModal('cloudSetupModal')">&times;</button>
+      </div>
+      <div class="guide-box">
+        <strong>Cách hoạt động:</strong> Dùng chính <strong>Google Sheets + Apps Script</strong> của bạn làm kho dữ liệu chung miễn phí. Giáo viên sửa bài hay học sinh nộp bài trên bất kỳ máy nào đều tự động cập nhật ngay lập tức mà <strong>không cần đăng nhập Google hay gửi file JSON</strong>.
+        <ol style="margin-top:8px;">
+          <li>Mở <a href="https://sheets.new" target="_blank" style="color:#1d4ed8; font-weight:600;">sheets.new</a> để tạo 1 file Google Sheets trống mới (đặt tên <code>DuLieuLopHoc</code>).</li>
+          <li>Trên thanh menu Google Sheets, chọn <strong>Tiện ích mở rộng (Extensions)</strong> → <strong>Apps Script</strong>.</li>
+          <li>Xóa hết code cũ trong khung soạn thảo và dán đoạn mã dưới đây vào:
+            <div class="code-copy-box" id="appsScriptCodeBox">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var val = sheet.getRange("A1").getValue();
+  return ContentService.createTextOutput(val || "{}").setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  sheet.getRange("A1").setValue(e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}</div>
+            <button type="button" class="btn" style="padding:4px 10px; font-size:11.5px;" onclick="copyAppsScriptCode()">📋 Copy đoạn mã Apps Script</button>
+          </li>
+          <li style="margin-top:6px;">Bấm nút xanh <strong>Triển khai (Deploy)</strong> góc trên bên phải → <strong>Tùy chọn triển khai mới (New deployment)</strong>.</li>
+          <li>Bấm biểu tượng bánh răng chọn <strong>Ứng dụng web (Web app)</strong>:
+            <br>• <em>Thực thi dưới dạng (Execute as):</em> <strong>Tôi (Me)</strong>
+            <br>• <em>Người có quyền truy cập (Who has access):</em> <strong>Bất kỳ ai (Anyone)</strong>
+          </li>
+          <li>Bấm <strong>Triển khai (Deploy)</strong> → Cấp quyền truy cập → Copy đường link <strong>Web app URL</strong> (đuôi <code>/exec</code>) dán vào ô bên dưới.</li>
+        </ol>
+      </div>
+      <form onsubmit="saveCloudSyncUrl(event)">
+        <div class="form-field">
+          <label>Đường link Google Apps Script Web App URL (đuôi /exec):</label>
+          <input type="url" id="cloudApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </div>
+        <div style="font-size:12px; color:#b45309; background:#fffbeb; padding:8px 10px; border-radius:6px; border:1px solid #fde68a; margin-bottom:10px;">
+          💡 <strong>Mẹo để học sinh mở link trên máy khác cũng tự kết nối luôn:</strong> Sau khi có link <code>/exec</code>, bạn dán link đó vào dòng <code>const DEFAULT_CLOUD_SYNC_URL = "...";</code> trong file <code>index.html</code> trên GitHub để mọi học sinh mở web là tự động nhận dữ liệu ngay!
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-outline" style="margin-right:auto;" onclick="disconnectCloudSync()">Ngắt kết nối</button>
+          <button type="button" class="btn" onclick="closeModal('cloudSetupModal')">Đóng</button>
+          <button type="submit" class="btn btn-primary">Lưu & Đồng bộ ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="sessionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="sessionModalTitle">Thêm buổi học tiếp theo</h3>
+        <button class="close-modal" onclick="closeModal('sessionModal')">&times;</button>
+      </div>
+      <form id="sessionForm" onsubmit="saveSession(event)">
+        <input type="hidden" id="editSessionId">
+        <div class="form-grid">
+          <div class="form-field form-full">
+            <label>Tên chuyên đề / Bài học *</label>
+            <input type="text" id="fTitle" required placeholder="VD: BÀI 12. ÔN TẬP CHƯƠNG VECTƠ">
+          </div>
+          <div class="form-field">
+            <label>Trạng thái</label>
+            <select id="fStatus">
+              <option value="Chính thức">Chính thức</option>
+              <option value="Dự kiến">Dự kiến</option>
+              <option value="Học bù">Học bù</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Buổi học thứ</label>
+            <input type="number" id="fSessionNum" value="8" min="1">
+          </div>
+          <div class="form-field">
+            <label>Ngày học (dd/mm/yyyy)</label>
+            <input type="text" id="fDate" placeholder="19/12/2026">
+          </div>
+          <div class="form-field">
+            <label>Khung giờ & Hình thức</label>
+            <input type="text" id="fTimeMode" placeholder="19:30–21:30 · Online">
+          </div>
+          <div class="form-field form-full">
+            <label>Mục tiêu & nội dung học</label>
+            <textarea id="fContent" placeholder="A. HỆ THỐNG KIẾN THỨC (30 phút)..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>Link Tài liệu</label>
+            <input type="url" id="fDocLink" placeholder="https://...">
+          </div>
+          <div class="form-field">
+            <label>Link Lớp học (Zoom/Meet)</label>
+            <input type="url" id="fClassLink" placeholder="https://...">
+          </div>
+          <div class="form-field">
+            <label>Link Video buổi học (để trống nếu chưa có)</label>
+            <input type="url" id="fVideoLink" placeholder="https://...">
+          </div>
+          <div class="form-field">
+            <label>Link Đề bài</label>
+            <input type="url" id="fExamLink" placeholder="https://...">
+          </div>
+          <div class="form-field form-full">
+            <label>Bài tập về nhà (để trống nếu chưa giao)</label>
+            <input type="text" id="fHomework" placeholder="VD: Hoàn thành phiếu bài tập số 05 (20 câu)">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('sessionModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu buổi học</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="batchSessionModal">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3>📅 Lên lịch hàng loạt các buổi tiếp theo</h3>
+        <button class="close-modal" onclick="closeModal('batchSessionModal')">&times;</button>
+      </div>
+      <form onsubmit="saveBatchSessions(event)">
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Số lượng buổi muốn tạo thêm *</label>
+            <input type="number" id="bCount" value="4" min="1" max="30" required oninput="updateBatchPreview()">
+          </div>
+          <div class="form-field">
+            <label>Bắt đầu từ Buổi học thứ *</label>
+            <input type="number" id="bStartNum" value="8" min="1" required oninput="updateBatchPreview()">
+          </div>
+          <div class="form-field">
+            <label>Ngày học buổi đầu tiên (dd/mm/yyyy) *</label>
+            <input type="text" id="bStartDate" required placeholder="19/12/2026" oninput="updateBatchPreview()">
+          </div>
+          <div class="form-field">
+            <label>Chu kỳ lặp lại</label>
+            <select id="bIntervalDays" onchange="updateBatchPreview()">
+              <option value="7">Hàng tuần (cách 7 ngày)</option>
+              <option value="3">2 buổi/tuần (cách 3-4 ngày)</option>
+              <option value="1">Liên tiếp mỗi ngày (cách 1 ngày)</option>
+              <option value="14">2 tuần/lần (cách 14 ngày)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Khung giờ & Hình thức</label>
+            <input type="text" id="bTimeMode" value="15:00–17:00 · Online" oninput="updateBatchPreview()">
+          </div>
+          <div class="form-field">
+            <label>Trạng thái mặc định</label>
+            <select id="bStatus">
+              <option value="Dự kiến">Dự kiến</option>
+              <option value="Chính thức">Chính thức</option>
+            </select>
+          </div>
+          <div class="form-field form-full">
+            <label>Mẫu tên chuyên đề (dùng {n} để tự điền số buổi)</label>
+            <input type="text" id="bTitlePattern" value="CHUYÊN ĐỀ BUỔI {n}" required oninput="updateBatchPreview()">
+          </div>
+          <div class="form-field form-full">
+            <label>Link lớp học cố định (Zoom/Meet - tùy chọn)</label>
+            <input type="url" id="bClassLink" placeholder="https://meet.google.com/...">
+          </div>
+          <div class="form-field form-full">
+            <label>Xem trước danh sách các buổi sẽ được tạo:</label>
+            <div id="batchPreviewBox" class="batch-preview-box"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('batchSessionModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Tạo loạt buổi học</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="submitHwModal">
+    <div class="modal" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 id="subModalTitle">📤 Nộp bài tập về nhà</h3>
+        <button class="close-modal" onclick="closeModal('submitHwModal')">&times;</button>
+      </div>
+      <form onsubmit="saveHomeworkSubmission(event)">
+        <input type="hidden" id="subSessionId">
+        <div style="font-size: 13px; color: #475569; margin-bottom: 12px;">
+          Học sinh nộp bài: <strong id="subStudentName" style="color: var(--primary);"></strong>
+        </div>
+
+        <div class="form-field">
+          <label>Link bài làm (Google Drive, Ảnh, PDF, Azota...)</label>
+          <input type="url" id="subLinkInput" placeholder="https://drive.google.com/...">
+        </div>
+
+        <div class="form-field">
+          <label>Đính kèm ảnh chụp bài làm trực tiếp (tối đa 3 ảnh)</label>
+          <input type="file" id="subImagesInput" accept="image/*" multiple onchange="handleImageUpload(event)">
+          <div id="subImagesPreview" class="sub-images"></div>
+        </div>
+
+        <div class="form-field">
+          <label>Ghi chú / Đáp án gửi giáo viên</label>
+          <textarea id="subNoteInput" placeholder="VD: Em đã hoàn thành 18/20 câu, câu 19 em còn vướng phần tìm góc..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-outline" id="clearSubBtn" style="margin-right: auto; display: none;" onclick="clearHomeworkSubmission()">Xóa bài đã nộp</button>
+          <button type="button" class="btn" onclick="closeModal('submitHwModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Xác nhận nộp bài</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="imageViewerModal" onclick="closeModal('imageViewerModal')">
+    <div style="max-width: 90vw; max-height: 90vh; text-align: center;">
+      <img id="lightboxImg" src="" style="max-width: 100%; max-height: 85vh; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="unlockModal">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-header">
+        <h3>🔓 Mở khóa quyền chỉnh sửa</h3>
+        <button class="close-modal" onclick="closeModal('unlockModal')">&times;</button>
+      </div>
+      <form onsubmit="submitUnlock(event)">
+        <div class="form-field">
+          <label>Nhập mật mã bảo mật (Mặc định: 1234)</label>
+          <input type="password" id="unlockPinInput" required placeholder="Nhập mật mã..." autocomplete="off">
+          <div id="unlockError" style="color: var(--danger); font-size: 12px; margin-top: 6px; display: none;">Mật mã không chính xác!</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('unlockModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Xác nhận mở khóa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinSettingsModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3>🔑 Cài đặt mật mã & Quyền sửa</h3>
+        <button class="close-modal" onclick="closeModal('pinSettingsModal')">&times;</button>
+      </div>
+      <form onsubmit="savePinSettings(event)">
+        <div class="form-field">
+          <label>Mật mã hiện tại *</label>
+          <input type="password" id="oldPinInput" required placeholder="Nhập mật mã hiện tại (mặc định: 1234)">
+        </div>
+        <div class="form-field">
+          <label>Mật mã mới *</label>
+          <input type="password" id="newPinInput" required placeholder="Nhập mật mã mới (tối thiểu 4 ký tự)" minlength="4">
+        </div>
+        <div class="form-field">
+          <label>Xác nhận mật mã mới *</label>
+          <input type="password" id="confirmPinInput" required placeholder="Nhập lại mật mã mới">
+        </div>
+        <div class="form-field" style="margin-top: 10px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:500;">
+            <input type="checkbox" id="defaultReadOnlyCheck" style="width:auto;">
+            Mặc định khóa chế độ "Chỉ xem" mỗi khi mở lại trang
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('pinSettingsModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="attendanceModal">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 id="attModalTitle">Điểm danh buổi học</h3>
+        <button class="close-modal" onclick="closeModal('attendanceModal')">&times;</button>
+      </div>
+      <div id="attendanceList"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeModal('attendanceModal'); renderAll();">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3>Thêm học sinh mới</h3>
+        <button class="close-modal" onclick="closeModal('studentModal')">&times;</button>
+      </div>
+      <form onsubmit="addStudent(event)">
+        <div class="form-field">
+          <label>Họ và tên học sinh *</label>
+          <input type="text" id="newStudentName" required placeholder="VD: Nguyễn Minh Anh">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('studentModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Thêm học sinh</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="manageStudentsModal">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3>Quản lý danh sách học sinh</h3>
+        <button class="close-modal" onclick="closeModal('manageStudentsModal')">&times;</button>
+      </div>
+      <div id="manageStudentsList"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="openAddStudentModal()">+ Thêm học sinh</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('manageStudentsModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxHZ3Dz6GRdE4xGRw_3Lu2TkljHhuRtZgzbGk-eeleUplAOhUNtTm-xRb8UFpWTIqc-/exec";
+
+    const STORAGE_KEY = "lms_class_manager_v9";
+    const CLOUD_URL_STORAGE_KEY = "lms_cloud_sync_url";
+    const SESSION_UNLOCK_KEY = "lms_edit_unlocked";
+
+    const DEFAULT_DATA = {
+      updatedAt: 0,
+      security: {
+        pin: "1234",
+        defaultReadOnly: true
+      },
+      students: [
+        { id: "hs1", name: "Nguyễn Minh Khôi" },
+        { id: "hs2", name: "Trần Phương Linh" },
+        { id: "hs3", name: "Lê Hoàng Nam" }
+      ],
+      sessions: [
+        {
+          id: "s1",
+          title: "ÔN TẬP CHUYÊN ĐỀ VECTƠ",
+          status: "Chính thức",
+          sessionNum: 7,
+          date: "12/12/2026",
+          timeMode: "15:00–17:00 · Online",
+          content: [
+            "A. HỆ THỐNG KIẾN THỨC (75 phút)",
+            "1. Khái niệm vectơ, hai vectơ bằng nhau, cùng phương và cùng hướng (20 phút).",
+            "2. Tổng, hiệu hai vectơ, tích của vectơ với một số và biểu diễn vectơ (25 phút).",
+            "3. Tọa độ vectơ, tọa độ điểm và các phép toán vectơ trong mặt phẳng (30 phút).",
+            "B. LUYỆN TẬP TỔNG HỢP (30 phút)",
+            "Tìm tọa độ, tính tích vô hướng, xác định góc hoặc chứng minh vuông góc.",
+            "C. KIỂM TRA NHANH VÀ CHỮA BÀI (15 phút)",
+            "Phân biệt điều kiện cùng phương và vuông góc. Chữa các lỗi tính toán thường gặp."
+          ].join("\n"),
+          docLink: "https://drive.google.com",
+          classLink: "https://meet.google.com",
+          videoLink: "",
+          examLink: "https://drive.google.com",
+          homework: "Hoàn thành phiếu ôn tập Vectơ (10 câu tự luận + trắc nghiệm)"
+        },
+        {
+          id: "s2",
+          title: "BÀI 11. TÍCH VÔ HƯỚNG CỦA HAI VECTƠ (tiếp theo)",
+          status: "Chính thức",
+          sessionNum: 4,
+          date: "9/12/2026",
+          timeMode: "20:00–22:00 · Online",
+          content: [
+            "A. CHỮA BÀI VÀ ÔN KIẾN THỨC (15 phút)",
+            "Chữa các câu còn vướng trong phần trắc nghiệm và câu 1–5 phần đúng/sai. Nhắc lại công thức tích vô hướng và điều kiện vuông góc.",
+            "B. PHÂN LOẠI VÀ PHƯƠNG PHÁP GIẢI BÀI TẬP",
+            "Dạng 2: Biểu thức tọa độ của tích vô hướng (50 phút). Tính tích vô hướng, xác định góc và dùng điều kiện vuông góc để tìm tọa độ hoặc tham số.",
+            "Dạng 3: Toán thực tế (40 phút). Tính công của lực từ độ lớn lực, độ dịch chuyển và góc. Luyện bài tìm góc khi biết tích vô hướng và độ dài hai vectơ.",
+            "C. LUYỆN TẬP (15 phút)",
+            "Làm một câu tọa độ và một câu thực tế, chữa cách xác định góc và đổi đơn vị."
+          ].join("\n"),
+          docLink: "https://drive.google.com",
+          classLink: "https://meet.google.com",
+          videoLink: "",
+          examLink: "https://drive.google.com",
+          homework: ""
+        }
+      ],
+      evaluations: {
+        "s1_hs1": {
+          attendance: "Có mặt",
+          score: "9.0",
+          completion: "9/10",
+          attitude: "100",
+          comment: "Nắm chắc kiến thức tọa độ vectơ, cần tính toán cẩn thận hơn ở câu cuối.",
+          submission: {
+            link: "https://drive.google.com",
+            note: "Em đã làm xong 9/10 câu, câu 10 em đang kiểm tra lại dấu tích vô hướng.",
+            images: [],
+            submittedAt: "13/12/2026 20:15"
+          }
+        },
+        "s2_hs1": {
+          attendance: "Có mặt",
+          score: "8.5",
+          completion: "17/20",
+          attitude: "100",
+          comment: "Hiểu tốt phần ứng dụng tích vô hướng tính công.",
+          submission: null
+        }
+      }
+    };
+
+    let appData = loadLocalData();
+    let selectedSessionFilter = "ALL";
+    let canEdit = false;
+    let tempSubImages = [];
+    let pushTimer = null;
+    let isSyncingNow = false;
+
+    function getCloudSyncUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramUrl = urlParams.get("sync");
+      if (paramUrl) {
+        localStorage.setItem(CLOUD_URL_STORAGE_KEY, paramUrl.trim());
+        return paramUrl.trim();
+      }
+      return DEFAULT_CLOUD_SYNC_URL || localStorage.getItem(CLOUD_URL_STORAGE_KEY) || "";
+    }
+
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!badge) return;
+      badge.className = "sync-badge " + (state || "");
+      badge.textContent = text;
+    }
+
+    function loadLocalData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!parsed.security) {
+            parsed.security = { pin: "1234", defaultReadOnly: true };
+          }
+          return parsed;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function persist() {
+      appData.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        alert("Dung lượng lưu trữ trình duyệt đã đầy (do ảnh quá lớn). Hãy dùng link Drive hoặc ảnh dung lượng nhỏ hơn.");
+      }
+
+      const syncUrl = getCloudSyncUrl();
+      if (syncUrl) {
+        setSyncStatus("syncing", "⏳ Đang lưu lên lớp học chung...");
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => {
+          pushToCloud();
+        }, 400);
+      }
+    }
+
+    async function pushToCloud() {
+      const syncUrl = getCloudSyncUrl();
+      if (!syncUrl) return;
+      isSyncingNow = true;
+      try {
+        await fetch(syncUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(appData)
+        });
+        const now = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        setSyncStatus("synced", "☁️ Đã đồng bộ (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + ")");
+      } catch (err) {
+        console.error("Push to cloud failed:", err);
+        setSyncStatus("error", "⚠️ Lỗi gửi dữ liệu đồng bộ");
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function syncFromCloud(showFeedback = false) {
+      const syncUrl = getCloudSyncUrl();
+      if (!syncUrl) {
+        setSyncStatus("", "💾 Lưu tạm trên trình duyệt này");
+        return;
+      }
+      if (isSyncingNow) return;
+      isSyncingNow = true;
+      if (showFeedback) {
+        setSyncStatus("syncing", "⏳ Đang tải dữ liệu mới...");
+      }
+      try {
+        const res = await fetch(syncUrl + (syncUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remoteData = await res.json();
+
+        if (remoteData && remoteData.sessions && remoteData.students) {
+          if (!remoteData.security) {
+            remoteData.security = { pin: "1234", defaultReadOnly: true };
+          }
+          const localTime = appData.updatedAt || 0;
+          const remoteTime = remoteData.updatedAt || 0;
+
+          if (remoteTime >= localTime || showFeedback) {
+            appData = remoteData;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            renderStudentSelect();
+            renderAll();
+          }
+          const now = new Date();
+          const pad = n => String(n).padStart(2, "0");
+          setSyncStatus("synced", "☁️ Đã đồng bộ (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ")");
+        } else {
+          isSyncingNow = false;
+          await pushToCloud();
+          return;
+        }
+      } catch (err) {
+        console.error("Sync from cloud error:", err);
+        setSyncStatus("error", "⚠️ Chưa kết nối được máy chủ đồng bộ");
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    function openCloudSetupModal() {
+      document.getElementById("cloudApiUrlInput").value = getCloudSyncUrl();
+      document.getElementById("cloudSetupModal").classList.add("open");
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById("appsScriptCodeBox").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("Đã copy đoạn mã Apps Script! Bạn chỉ cần dán (Ctrl+V) vào Google Apps Script.");
+      });
+    }
+
+    function saveCloudSyncUrl(e) {
+      e.preventDefault();
+      const url = document.getElementById("cloudApiUrlInput").value.trim();
+      localStorage.setItem(CLOUD_URL_STORAGE_KEY, url);
+      closeModal("cloudSetupModal");
+      syncFromCloud(true);
+    }
+
+    function disconnectCloudSync() {
+      if (!confirm("Ngắt kết nối đồng bộ chung trên trình duyệt này?")) return;
+      localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
+      closeModal("cloudSetupModal");
+      setSyncStatus("", "💾 Lưu tạm trên trình duyệt này");
+    }
+
+    function initPermission() {
+      if (!appData.security.defaultReadOnly) {
+        canEdit = true;
+      } else {
+        canEdit = sessionStorage.getItem(SESSION_UNLOCK_KEY) === "true";
+      }
+    }
+
+    function init() {
+      initPermission();
+      renderStudentSelect();
+      renderAll();
+      syncFromCloud(true);
+
+      setInterval(() => {
+        const anyModalOpen = document.querySelector(".modal-backdrop.open");
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
+        if (!anyModalOpen && !isTyping && getCloudSyncUrl()) {
+          syncFromCloud(false);
+        }
+      }, 15000);
+    }
+
+    function renderAll() {
+      updatePermissionUI();
+      renderSessionTabs();
+      renderSessions();
+    }
+
+    function parseVNDate(str) {
+      if (!str) return null;
+      const parts = str.trim().split("/");
+      if (parts.length !== 3) return null;
+      const d = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const y = parseInt(parts[2], 10);
+      const dt = new Date(y, m, d);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function formatVNDate(dt) {
+      const pad = n => String(n).padStart(2, "0");
+      return pad(dt.getDate()) + "/" + pad(dt.getMonth() + 1) + "/" + dt.getFullYear();
+    }
+
+    function addDays(dt, days) {
+      const copy = new Date(dt.getTime());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function getNextSessionDefaults() {
+      let maxNum = 0;
+      let latestSession = appData.sessions[0] || null;
+      appData.sessions.forEach(s => {
+        if ((s.sessionNum || 0) >= maxNum) {
+          maxNum = s.sessionNum || 0;
+          latestSession = s;
+        }
+      });
+
+      const nextNum = maxNum + 1;
+      let nextDateStr = "";
+      let timeMode = "19:30–21:30 · Online";
+      let classLink = "";
+
+      if (latestSession) {
+        timeMode = latestSession.timeMode || timeMode;
+        classLink = latestSession.classLink || "";
+        const parsed = parseVNDate(latestSession.date);
+        if (parsed) {
+          nextDateStr = formatVNDate(addDays(parsed, 7));
+        }
+      }
+
+      return { nextNum, nextDateStr, timeMode, classLink };
+    }
+
+    function updatePermissionUI() {
+      const lockBtn = document.getElementById("lockToggleBtn");
+      const banner = document.getElementById("readonlyBanner");
+      const editElements = document.querySelectorAll(".edit-only");
+
+      if (canEdit) {
+        lockBtn.innerHTML = "🔓 Đang mở quyền sửa (Khóa lại)";
+        lockBtn.classList.add("unlocked");
+        banner.classList.add("hidden");
+        editElements.forEach(el => el.style.display = "");
+      } else {
+        lockBtn.innerHTML = "🔒 Chế độ: Chỉ xem";
+        lockBtn.classList.remove("unlocked");
+        banner.classList.remove("hidden");
+        editElements.forEach(el => el.style.display = "none");
+      }
+    }
+
+    function handleLockToggle() {
+      if (canEdit) {
+        canEdit = false;
+        sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+        renderAll();
+      } else {
+        openUnlockModal();
+      }
+    }
+
+    function openUnlockModal() {
+      document.getElementById("unlockPinInput").value = "";
+      document.getElementById("unlockError").style.display = "none";
+      document.getElementById("unlockModal").classList.add("open");
+      setTimeout(() => document.getElementById("unlockPinInput").focus(), 50);
+    }
+
+    function submitUnlock(e) {
+      e.preventDefault();
+      const entered = document.getElementById("unlockPinInput").value;
+      if (entered === appData.security.pin) {
+        canEdit = true;
+        sessionStorage.setItem(SESSION_UNLOCK_KEY, "true");
+        closeModal("unlockModal");
+        renderAll();
+      } else {
+        document.getElementById("unlockError").style.display = "block";
+      }
+    }
+
+    function openPinSettingsModal() {
+      if (!canEdit) return;
+      document.getElementById("oldPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("confirmPinInput").value = "";
+      document.getElementById("defaultReadOnlyCheck").checked = appData.security.defaultReadOnly;
+      document.getElementById("pinSettingsModal").classList.add("open");
+    }
+
+    function savePinSettings(e) {
+      e.preventDefault();
+      const oldPin = document.getElementById("oldPinInput").value;
+      const newPin = document.getElementById("newPinInput").value;
+      const confirmPin = document.getElementById("confirmPinInput").value;
+      const defaultRO = document.getElementById("defaultReadOnlyCheck").checked;
+
+      if (oldPin !== appData.security.pin) {
+        alert("Mật mã hiện tại không đúng!");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert("Mật mã mới và xác nhận mật mã không khớp!");
+        return;
+      }
+
+      appData.security.pin = newPin;
+      appData.security.defaultReadOnly = defaultRO;
+      persist();
+      closeModal("pinSettingsModal");
+      alert("Đã cập nhật mật mã bảo mật thành công!");
+    }
+
+    function renderSessionTabs() {
+      const container = document.getElementById("sessionTabs");
+      if (selectedSessionFilter !== "ALL" && !appData.sessions.some(s => s.id === selectedSessionFilter)) {
+        selectedSessionFilter = "ALL";
+      }
+
+      let html = '<button class="session-tab ' + (selectedSessionFilter === 'ALL' ? 'active' : '') + '" onclick="selectSessionFilter('ALL')">Tất cả các buổi (' + appData.sessions.length + ')</button>';
+
+      html += appData.sessions.map(s =>
+        '<button class="session-tab ' + (selectedSessionFilter === s.id ? 'active' : '') + '" onclick="selectSessionFilter('' + s.id + '')">' +
+        'Buổi ' + s.sessionNum + ': ' + escapeHtml(s.title) +
+        '</button>'
+      ).join("");
+
+      if (canEdit) {
+        const nextInfo = getNextSessionDefaults();
+        html += '<button class="session-tab-add" onclick="openNextSessionModal()">+ Buổi ' + nextInfo.nextNum + '</button>';
+      }
+
+      container.innerHTML = html;
+    }
+
+    function selectSessionFilter(filterId) {
+      selectedSessionFilter = filterId;
+      renderAll();
+    }
+
+    function stepSession(direction) {
+      if (appData.sessions.length === 0) return;
+      if (selectedSessionFilter === "ALL") {
+        selectedSessionFilter = direction > 0 ? appData.sessions[0].id : appData.sessions[appData.sessions.length - 1].id;
+      } else {
+        const idx = appData.sessions.findIndex(s => s.id === selectedSessionFilter);
+        if (idx === -1) {
+          selectedSessionFilter = appData.sessions[0].id;
+        } else {
+          const nextIdx = (idx + direction + appData.sessions.length) % appData.sessions.length;
+          selectedSessionFilter = appData.sessions[nextIdx].id;
+        }
+      }
+      renderAll();
+    }
+
+    function renderStudentSelect() {
+      const select = document.getElementById("studentSelect");
+      const prev = select.value;
+      if (appData.students.length === 0) {
+        select.innerHTML = '<option value="">-- Chưa có học sinh --</option>';
+        return;
+      }
+      select.innerHTML = appData.students.map(st =>
+        '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>'
+      ).join("");
+      if (prev && appData.students.some(s => s.id === prev)) {
+        select.value = prev;
+      }
+    }
+
+    function getEval(sessionId, studentId) {
+      if (!studentId) {
+        return { attendance: "Có mặt", score: "", completion: "", attitude: "100", comment: "", submission: null };
+      }
+      const key = sessionId + "_" + studentId;
+      if (!appData.evaluations[key]) {
+        appData.evaluations[key] = {
+          attendance: "Có mặt",
+          score: "",
+          completion: "",
+          attitude: "100",
+          comment: "",
+          submission: null
+        };
+      }
+      return appData.evaluations[key];
+    }
+
+    function renderSessions() {
+      const grid = document.getElementById("sessionsGrid");
+      const studentId = document.getElementById("studentSelect").value;
+
+      const visibleSessions = selectedSessionFilter === "ALL"
+        ? appData.sessions
+        : appData.sessions.filter(s => s.id === selectedSessionFilter);
+
+      if (visibleSessions.length === 1 && !canEdit) {
+        grid.classList.add("single-view");
+      } else {
+        grid.classList.remove("single-view");
+      }
+
+      if (visibleSessions.length === 0 && !canEdit) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:40px; color:#7a828e; background:#fff; border-radius:12px; border:1px solid #e2e5ec;">Chưa có buổi học nào.</div>';
+        return;
+      }
+
+      const inputsDisabled = (!canEdit || !studentId) ? "disabled" : "";
+
+      let cardsHtml = visibleSessions.map(s => {
+        const ev = getEval(s.id, studentId);
+        const sub = ev.submission;
+        const attClass = ev.attendance === "Vắng" ? "absent" : (ev.attendance === "Muộn" ? "late" : "");
+        const badgeClass = s.status === "Dự kiến" ? "upcoming" : "";
+
+        const adminActionsHtml = canEdit ?
+          '<div class="card-actions">' +
+            '<button class="action-link" onclick="openAttendance('' + s.id + '')">Điểm danh</button>' +
+            '<button class="action-link" onclick="createNextFromSession('' + s.id + '')" title="Tạo buổi tiếp theo kế thừa lịch & link lớp">Tạo buổi tiếp</button>' +
+            '<button class="action-link" onclick="openSessionModal('' + s.id + '')">Sửa</button>' +
+            '<button class="action-link delete" onclick="deleteSession('' + s.id + '')">Xóa</button>' +
+          '</div>' : "";
+
+        const saveRowHtml = canEdit ?
+          '<div class="save-row">' +
+            '<button class="btn-save" onclick="saveEvaluation('' + s.id + '')" ' + (!studentId ? "disabled style='opacity:0.5;cursor:not-allowed;'" : "") + '>Lưu đánh giá</button>' +
+            '<span class="save-feedback" id="fb_' + s.id + '">✓ Đã lưu đánh giá!</span>' +
+          '</div>' : "";
+
+        let submissionContentHtml = "";
+        if (sub && (sub.link || sub.note || (sub.images && sub.images.length > 0))) {
+          const linkHtml = sub.link
+            ? '<div style="margin-bottom:4px;">🔗 <strong>Link bài làm:</strong> <a href="' + escapeHtml(sub.link) + '" target="_blank" style="color:#1d4ed8; word-break:break-all;">' + escapeHtml(sub.link) + '</a></div>'
+            : "";
+          const noteHtml = sub.note
+            ? '<div style="white-space:pre-line;">📝 <strong>Ghi chú:</strong> ' + escapeHtml(sub.note) + '</div>'
+            : "";
+          const imgsHtml = (sub.images && sub.images.length > 0)
+            ? '<div class="sub-images">' + sub.images.map(src => '<img src="' + src + '" class="sub-thumb" title="Bấm để phóng to" onclick="viewImage('' + src + '')">').join("") + '</div>'
+            : "";
+
+          submissionContentHtml =
+            '<div class="sub-preview">' +
+              linkHtml +
+              noteHtml +
+              imgsHtml +
+              '<div class="sub-meta-time">🕒 Nộp lúc: ' + escapeHtml(sub.submittedAt || "") + '</div>' +
+            '</div>';
+        } else {
+          submissionContentHtml = '<div class="sub-preview-empty">Học sinh chưa nộp bài cho buổi học này.</div>';
+        }
+
+        const videoHtml = s.videoLink
+          ? '<a class="pill-btn" href="' + s.videoLink + '" target="_blank">🎬 Video buổi học</a>'
+          : '<span class="pill-btn muted">🎬 Video buổi học · chưa cập nhật</span>';
+
+        return (
+          '<div class="session-card">' +
+            '<div class="card-header">' +
+              '<div class="title-group">' +
+                '<div class="session-title">' + escapeHtml(s.title) + '</div>' +
+                '<span class="status-badge ' + badgeClass + '">' + escapeHtml(s.status) + '</span>' +
+                '<div class="session-meta">Buổi học thứ ' + s.sessionNum + ', ' + escapeHtml(s.date) + ' · ' + escapeHtml(s.timeMode) + '</div>' +
+              '</div>' +
+              adminActionsHtml +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Mục tiêu & nội dung học</div>' +
+              '<div class="curriculum-box">' + escapeHtml(s.content || "Chưa cập nhật nội dung.") + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Tài liệu & liên kết buổi học</div>' +
+              '<div class="pills-row">' +
+                renderPill("📄 Tài liệu", s.docLink, "Chưa gắn link tài liệu") +
+                renderPill("🔗 Link lớp học", s.classLink, "Chưa gắn link lớp học") +
+                videoHtml +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Đề bài</div>' +
+              '<div class="pills-row">' +
+                renderPill("📌 Link đề bài", s.examLink, "Chưa gắn link đề bài") +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Bài tập về nhà</div>' +
+              '<div class="hw-box ' + (s.homework ? 'has-content' : '') + '">' +
+                (s.homework ? escapeHtml(s.homework) : "Chưa giao bài tập") +
+              '</div>' +
+            '</div>' +
+            '<div class="submission-panel">' +
+              '<div class="sub-header">' +
+                '<span class="sub-title">📤 Bài nộp của học sinh</span>' +
+                '<span class="sub-status ' + (sub ? 'submitted' : '') + '">' + (sub ? '✓ Đã nộp bài' : 'Chưa nộp') + '</span>' +
+              '</div>' +
+              submissionContentHtml +
+              '<button class="btn btn-blue" style="padding: 5px 12px; font-size: 12px;" onclick="openSubmitHwModal('' + s.id + '')" ' + (!studentId ? "disabled" : "") + '>' +
+                (sub ? '✏️ Cập nhật bài nộp' : '📤 Nộp bài tập') +
+              '</button>' +
+            '</div>' +
+            '<div class="grading-panel">' +
+              '<div class="grading-header">' +
+                '<span class="grading-title">Chấm bài & đánh giá</span>' +
+                (studentId ? '<span class="attendance-tag ' + attClass + '">' + ev.attendance + '</span>' : '<span style="font-size:11.5px; color:#d9534f;">Chưa có học sinh</span>') +
+              '</div>' +
+              '<div class="grading-inputs">' +
+                '<div class="input-group">' +
+                  '<label>Điểm BTVN (/10)</label>' +
+                  '<input type="number" step="0.25" min="0" max="10" id="score_' + s.id + '" value="' + escapeHtml(ev.score) + '" placeholder="' + (canEdit ? 'VD: 8.5' : 'Chưa chấm') + '" ' + inputsDisabled + '>' +
+                '</div>' +
+                '<div class="input-group">' +
+                  '<label>Hoàn thành BTVN (VD: 9/10, 14/20...)</label>' +
+                  '<input type="text" id="comp_' + s.id + '" value="' + escapeHtml(ev.completion) + '" placeholder="' + (canEdit ? 'VD: 9/10' : 'Chưa cập nhật') + '" ' + inputsDisabled + '>' +
+                '</div>' +
+                '<div class="input-group">' +
+                  '<label>Thái độ trên lớp (%)</label>' +
+                  '<input type="number" min="0" max="100" id="att_' + s.id + '" value="' + escapeHtml(ev.attitude) + '" placeholder="100" ' + inputsDisabled + '>' +
+                '</div>' +
+              '</div>' +
+              '<div class="comment-group">' +
+                '<label>Nhận xét</label>' +
+                '<textarea id="cmt_' + s.id + '" placeholder="' + (canEdit ? 'Nhận xét cho học sinh...' : 'Chưa có nhận xét') + '" ' + inputsDisabled + '>' + escapeHtml(ev.comment) + '</textarea>' +
+              '</div>' +
+              saveRowHtml +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      if (canEdit) {
+        const nextInfo = getNextSessionDefaults();
+        cardsHtml +=
+          '<div class="add-next-card">' +
+            '<div class="add-next-icon">+</div>' +
+            '<div class="add-next-title">Thêm Buổi học thứ ' + nextInfo.nextNum + '</div>' +
+            '<div class="add-next-desc">' +
+              'Tự động gợi ý ngày kế tiếp (' + (nextInfo.nextDateStr || "chưa có ngày") + '), giữ nguyên khung giờ & link phòng học, hoặc lên lịch hàng loạt nhiều buổi cùng lúc.' +
+            '</div>' +
+            '<div class="add-next-btns">' +
+              '<button class="btn btn-primary" onclick="openNextSessionModal()">+ Thêm 1 buổi tiếp theo</button>' +
+              '<button class="btn btn-blue" onclick="openBatchSessionModal()">📅 Lên lịch nhiều buổi</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      grid.innerHTML = cardsHtml;
+    }
+
+    function renderPill(label, url, emptyTip) {
+      if (url) {
+        return '<a class="pill-btn" href="' + url + '" target="_blank">' + label + '</a>';
+      }
+      return '<span class="pill-btn muted" title="' + emptyTip + '">' + label + '</span>';
+    }
+
+    function openNextSessionModal() {
+      if (!canEdit) return;
+      const modal = document.getElementById("sessionModal");
+      const titleEl = document.getElementById("sessionModalTitle");
+      document.getElementById("sessionForm").reset();
+
+      const nextInfo = getNextSessionDefaults();
+      titleEl.textContent = "Thêm buổi học tiếp theo (Buổi " + nextInfo.nextNum + ")";
+      document.getElementById("editSessionId").value = "";
+      document.getElementById("fSessionNum").value = nextInfo.nextNum;
+      document.getElementById("fDate").value = nextInfo.nextDateStr;
+      document.getElementById("fTimeMode").value = nextInfo.timeMode;
+      document.getElementById("fClassLink").value = nextInfo.classLink;
+      document.getElementById("fStatus").value = "Chính thức";
+
+      modal.classList.add("open");
+      setTimeout(() => document.getElementById("fTitle").focus(), 50);
+    }
+
+    function createNextFromSession(sessionId) {
+      if (!canEdit) return;
+      const orig = appData.sessions.find(s => s.id === sessionId);
+      if (!orig) return;
+
+      const nextInfo = getNextSessionDefaults();
+      const parsed = parseVNDate(orig.date);
+      const nextDate = parsed ? formatVNDate(addDays(parsed, 7)) : nextInfo.nextDateStr;
+
+      const modal = document.getElementById("sessionModal");
+      document.getElementById("sessionForm").reset();
+      document.getElementById("sessionModalTitle").textContent = "Tạo buổi tiếp theo từ Buổi " + orig.sessionNum;
+      document.getElementById("editSessionId").value = "";
+      document.getElementById("fTitle").value = orig.title + " (TIẾP THEO)";
+      document.getElementById("fStatus").value = "Dự kiến";
+      document.getElementById("fSessionNum").value = nextInfo.nextNum;
+      document.getElementById("fDate").value = nextDate;
+      document.getElementById("fTimeMode").value = orig.timeMode;
+      document.getElementById("fDocLink").value = orig.docLink;
+      document.getElementById("fClassLink").value = orig.classLink;
+      document.getElementById("fExamLink").value = orig.examLink;
+
+      modal.classList.add("open");
+    }
+
+    function openBatchSessionModal() {
+      if (!canEdit) return;
+      const nextInfo = getNextSessionDefaults();
+      document.getElementById("bCount").value = 4;
+      document.getElementById("bStartNum").value = nextInfo.nextNum;
+      document.getElementById("bStartDate").value = nextInfo.nextDateStr || formatVNDate(new Date());
+      document.getElementById("bTimeMode").value = nextInfo.timeMode;
+      document.getElementById("bClassLink").value = nextInfo.classLink;
+      document.getElementById("bTitlePattern").value = "CHUYÊN ĐỀ BUỔI {n}";
+      updateBatchPreview();
+      document.getElementById("batchSessionModal").classList.add("open");
+    }
+
+    function generateBatchList() {
+      const count = Math.min(Math.max(parseInt(document.getElementById("bCount").value) || 1, 1), 30);
+      const startNum = parseInt(document.getElementById("bStartNum").value) || 1;
+      const startDateStr = document.getElementById("bStartDate").value.trim();
+      const interval = parseInt(document.getElementById("bIntervalDays").value) || 7;
+      const timeMode = document.getElementById("bTimeMode").value.trim();
+      const status = document.getElementById("bStatus").value;
+      const pattern = document.getElementById("bTitlePattern").value.trim() || "BUỔI HỌC THỨ {n}";
+      const classLink = document.getElementById("bClassLink").value.trim();
+
+      let currentDt = parseVNDate(startDateStr);
+      const list = [];
+
+      for (let i = 0; i < count; i++) {
+        const num = startNum + i;
+        const dateStr = currentDt ? formatVNDate(currentDt) : startDateStr;
+        const title = pattern.replace(/\{n\}/gi, num);
+
+        list.push({
+          id: "s_" + Date.now() + "_" + i,
+          title,
+          status,
+          sessionNum: num,
+          date: dateStr,
+          timeMode,
+          content: "",
+          docLink: "",
+          classLink,
+          videoLink: "",
+          examLink: "",
+          homework: ""
+        });
+
+        if (currentDt) {
+          const step = interval === 3 ? (i % 2 === 0 ? 3 : 4) : interval;
+          currentDt = addDays(currentDt, step);
+        }
+      }
+      return list;
+    }
+
+    function updateBatchPreview() {
+      const previewBox = document.getElementById("batchPreviewBox");
+      const list = generateBatchList();
+      previewBox.innerHTML = list.map(item =>
+        '<div style="padding: 3px 0; border-bottom: 1px dashed #e2e8f0;">' +
+          '<strong>Buổi ' + item.sessionNum + ':</strong> ' + escapeHtml(item.title) + ' — <span style="color:#64748b;">' + escapeHtml(item.date) + ' (' + escapeHtml(item.timeMode) + ')</span>' +
+        '</div>'
+      ).join("");
+    }
+
+    function saveBatchSessions(e) {
+      e.preventDefault();
+      if (!canEdit) return;
+      const newSessions = generateBatchList();
+      newSessions.reverse().forEach(s => appData.sessions.unshift(s));
+      selectedSessionFilter = "ALL";
+      persist();
+      closeModal("batchSessionModal");
+      renderAll();
+    }
+
+    function openSessionModal(sessionId = null) {
+      if (!canEdit) return;
+      if (!sessionId) {
+        openNextSessionModal();
+        return;
+      }
+      const modal = document.getElementById("sessionModal");
+      const titleEl = document.getElementById("sessionModalTitle");
+      document.getElementById("sessionForm").reset();
+
+      const s = appData.sessions.find(item => item.id === sessionId);
+      titleEl.textContent = "Chỉnh sửa buổi học";
+      document.getElementById("editSessionId").value = s.id;
+      document.getElementById("fTitle").value = s.title;
+      document.getElementById("fStatus").value = s.status;
+      document.getElementById("fSessionNum").value = s.sessionNum;
+      document.getElementById("fDate").value = s.date;
+      document.getElementById("fTimeMode").value = s.timeMode;
+      document.getElementById("fContent").value = s.content;
+      document.getElementById("fDocLink").value = s.docLink;
+      document.getElementById("fClassLink").value = s.classLink;
+      document.getElementById("fVideoLink").value = s.videoLink;
+      document.getElementById("fExamLink").value = s.examLink;
+      document.getElementById("fHomework").value = s.homework;
+      modal.classList.add("open");
+    }
+
+    function saveSession(e) {
+      e.preventDefault();
+      if (!canEdit) return;
+      const editId = document.getElementById("editSessionId").value;
+      const newId = editId || "s_" + Date.now();
+      const payload = {
+        id: newId,
+        title: document.getElementById("fTitle").value.trim(),
+        status: document.getElementById("fStatus").value,
+        sessionNum: parseInt(document.getElementById("fSessionNum").value) || 1,
+        date: document.getElementById("fDate").value.trim(),
+        timeMode: document.getElementById("fTimeMode").value.trim(),
+        content: document.getElementById("fContent").value.trim(),
+        docLink: document.getElementById("fDocLink").value.trim(),
+        classLink: document.getElementById("fClassLink").value.trim(),
+        videoLink: document.getElementById("fVideoLink").value.trim(),
+        examLink: document.getElementById("fExamLink").value.trim(),
+        homework: document.getElementById("fHomework").value.trim()
+      };
+
+      if (editId) {
+        const idx = appData.sessions.findIndex(s => s.id === editId);
+        if (idx !== -1) appData.sessions[idx] = payload;
+      } else {
+        appData.sessions.unshift(payload);
+        if (selectedSessionFilter !== "ALL") selectedSessionFilter = newId;
+      }
+
+      persist();
+      closeModal("sessionModal");
+      renderAll();
+    }
+
+    function deleteSession(sessionId) {
+      if (!canEdit) return;
+      if (!confirm("Bạn có chắc muốn xóa buổi học này không?")) return;
+      appData.sessions = appData.sessions.filter(s => s.id !== sessionId);
+      Object.keys(appData.evaluations).forEach(key => {
+        if (key.startsWith(sessionId + "_")) {
+          delete appData.evaluations[key];
+        }
+      });
+      if (selectedSessionFilter === sessionId) selectedSessionFilter = "ALL";
+      persist();
+      renderAll();
+    }
+
+    function openSubmitHwModal(sessionId) {
+      const studentId = document.getElementById("studentSelect").value;
+      if (!studentId) {
+        alert("Vui lòng chọn học sinh trước.");
+        return;
+      }
+      const st = appData.students.find(item => item.id === studentId);
+      const s = appData.sessions.find(item => item.id === sessionId);
+      const ev = getEval(sessionId, studentId);
+
+      document.getElementById("subSessionId").value = sessionId;
+      document.getElementById("subModalTitle").textContent = "📤 Nộp bài: " + s.title;
+      document.getElementById("subStudentName").textContent = st ? st.name : "";
+      document.getElementById("subImagesInput").value = "";
+
+      if (ev.submission) {
+        document.getElementById("subLinkInput").value = ev.submission.link || "";
+        document.getElementById("subNoteInput").value = ev.submission.note || "";
+        tempSubImages = [...(ev.submission.images || [])];
+        document.getElementById("clearSubBtn").style.display = "inline-flex";
+      } else {
+        document.getElementById("subLinkInput").value = "";
+        document.getElementById("subNoteInput").value = "";
+        tempSubImages = [];
+        document.getElementById("clearSubBtn").style.display = "none";
+      }
+
+      renderTempSubImages();
+      document.getElementById("submitHwModal").classList.add("open");
+    }
+
+    function handleImageUpload(e) {
+      const files = Array.from(e.target.files);
+      if (files.length === 0) return;
+
+      const remaining = 3 - tempSubImages.length;
+      if (remaining <= 0) {
+        alert("Chỉ được đính kèm tối đa 3 ảnh.");
+        return;
+      }
+
+      files.slice(0, remaining).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL("image/jpeg", 0.72);
+            tempSubImages.push(compressed);
+            renderTempSubImages();
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderTempSubImages() {
+      const container = document.getElementById("subImagesPreview");
+      container.innerHTML = tempSubImages.map((src, idx) =>
+        '<div class="preview-img-item">' +
+          '<img src="' + src + '" class="sub-thumb" onclick="viewImage('' + src + '')">' +
+          '<button type="button" class="remove-img-btn" onclick="removeTempImage(' + idx + ')">&times;</button>' +
+        '</div>'
+      ).join("");
+    }
+
+    function removeTempImage(idx) {
+      tempSubImages.splice(idx, 1);
+      renderTempSubImages();
+    }
+
+    function saveHomeworkSubmission(e) {
+      e.preventDefault();
+      const sessionId = document.getElementById("subSessionId").value;
+      const studentId = document.getElementById("studentSelect").value;
+      if (!sessionId || !studentId) return;
+
+      const link = document.getElementById("subLinkInput").value.trim();
+      const note = document.getElementById("subNoteInput").value.trim();
+
+      if (!link && !note && tempSubImages.length === 0) {
+        alert("Vui lòng nhập link bài làm, ghi chú hoặc đính kèm ít nhất 1 ảnh.");
+        return;
+      }
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timeStr = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+
+      const ev = getEval(sessionId, studentId);
+      ev.submission = {
+        link,
+        note,
+        images: [...tempSubImages],
+        submittedAt: timeStr
+      };
+
+      persist();
+      closeModal("submitHwModal");
+      renderSessions();
+    }
+
+    function clearHomeworkSubmission() {
+      if (!confirm("Bạn có chắc muốn xóa bài đã nộp này không?")) return;
+      const sessionId = document.getElementById("subSessionId").value;
+      const studentId = document.getElementById("studentSelect").value;
+      const ev = getEval(sessionId, studentId);
+      ev.submission = null;
+      persist();
+      closeModal("submitHwModal");
+      renderSessions();
+    }
+
+    function viewImage(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("imageViewerModal").classList.add("open");
+    }
+
+    function saveEvaluation(sessionId) {
+      if (!canEdit) return;
+      const studentId = document.getElementById("studentSelect").value;
+      if (!studentId) return;
+      const key = sessionId + "_" + studentId;
+      const existing = getEval(sessionId, studentId);
+
+      appData.evaluations[key] = {
+        attendance: existing.attendance,
+        score: document.getElementById("score_" + sessionId).value,
+        completion: document.getElementById("comp_" + sessionId).value,
+        attitude: document.getElementById("att_" + sessionId).value,
+        comment: document.getElementById("cmt_" + sessionId).value,
+        submission: existing.submission || null
+      };
+
+      persist();
+      const fb = document.getElementById("fb_" + sessionId);
+      if (fb) {
+        fb.style.opacity = "1";
+        setTimeout(() => { fb.style.opacity = "0"; }, 2000);
+      }
+    }
+
+    function openAttendance(sessionId) {
+      if (!canEdit) return;
+      const s = appData.sessions.find(item => item.id === sessionId);
+      document.getElementById("attModalTitle").textContent = "Điểm danh: " + s.title;
+
+      const list = document.getElementById("attendanceList");
+      if (appData.students.length === 0) {
+        list.innerHTML = '<p style="color:#7a828e; font-size:13px; padding:12px 0;">Chưa có học sinh nào trong danh sách.</p>';
+      } else {
+        list.innerHTML = appData.students.map(st => {
+          const ev = getEval(sessionId, st.id);
+          return (
+            '<div class="att-row">' +
+              '<strong>' + escapeHtml(st.name) + '</strong>' +
+              '<select onchange="updateAttendance('' + sessionId + '', '' + st.id + '', this.value)" style="padding:5px 10px; border-radius:6px; border:1px solid #dcdfe6;">' +
+                '<option value="Có mặt" ' + (ev.attendance === "Có mặt" ? "selected" : "") + '>Có mặt</option>' +
+                '<option value="Muộn" ' + (ev.attendance === "Muộn" ? "selected" : "") + '>Đi muộn</option>' +
+                '<option value="Vắng" ' + (ev.attendance === "Vắng" ? "selected" : "") + '>Vắng mặt</option>' +
+              '</select>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      document.getElementById("attendanceModal").classList.add("open");
+    }
+
+    function updateAttendance(sessionId, studentId, status) {
+      if (!canEdit) return;
+      const ev = getEval(sessionId, studentId);
+      ev.attendance = status;
+      if (status === "Vắng") ev.attitude = "0";
+      persist();
+    }
+
+    function openAddStudentModal() {
+      if (!canEdit) return;
+      document.getElementById("newStudentName").value = "";
+      document.getElementById("studentModal").classList.add("open");
+    }
+
+    function addStudent(e) {
+      e.preventDefault();
+      if (!canEdit) return;
+      const name = document.getElementById("newStudentName").value.trim();
+      if (!name) return;
+      const newSt = { id: "hs_" + Date.now(), name };
+      appData.students.push(newSt);
+      persist();
+      renderStudentSelect();
+      document.getElementById("studentSelect").value = newSt.id;
+      closeModal("studentModal");
+      if (document.getElementById("manageStudentsModal").classList.contains("open")) {
+        renderManageStudentsList();
+      }
+      renderAll();
+    }
+
+    function openManageStudentsModal() {
+      if (!canEdit) return;
+      renderManageStudentsList();
+      document.getElementById("manageStudentsModal").classList.add("open");
+    }
+
+    function renderManageStudentsList() {
+      const container = document.getElementById("manageStudentsList");
+      if (appData.students.length === 0) {
+        container.innerHTML = '<p style="color:#7a828e; font-size:13px; padding:12px 0;">Chưa có học sinh nào trong lớp.</p>';
+        return;
+      }
+      container.innerHTML = appData.students.map((st, idx) =>
+        '<div class="att-row">' +
+          '<span><strong>' + (idx + 1) + '.</strong> ' + escapeHtml(st.name) + '</span>' +
+          '<button class="btn btn-danger-outline" style="padding: 4px 10px; font-size: 12px;" onclick="deleteStudentById('' + st.id + '')">Xóa</button>' +
+        '</div>'
+      ).join("");
+    }
+
+    function deleteCurrentStudent() {
+      if (!canEdit) return;
+      const select = document.getElementById("studentSelect");
+      const studentId = select.value;
+      if (!studentId) {
+        alert("Không có học sinh nào để xóa.");
+        return;
+      }
+      deleteStudentById(studentId);
+    }
+
+    function deleteStudentById(studentId) {
+      if (!canEdit) return;
+      const st = appData.students.find(s => s.id === studentId);
+      if (!st) return;
+      if (!confirm('Bạn có chắc muốn xóa học sinh "' + st.name + '" và toàn bộ điểm/bài nộp/nhận xét của học sinh này không?')) {
+        return;
+      }
+
+      appData.students = appData.students.filter(s => s.id !== studentId);
+      Object.keys(appData.evaluations).forEach(key => {
+        if (key.endsWith("_" + studentId)) {
+          delete appData.evaluations[key];
+        }
+      });
+
+      persist();
+      renderStudentSelect();
+      if (document.getElementById("manageStudentsModal").classList.contains("open")) {
+        renderManageStudentsList();
+      }
+      renderAll();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function exportData() {
+      if (!canEdit) return;
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "du-lieu-lop-hoc.json";
+      a.click();
+    }
+
+    function triggerImportJson() {
+      if (!canEdit) return;
+      document.getElementById("importJsonInput").click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (!imported.sessions || !imported.students) {
+            alert("File JSON không đúng định dạng dữ liệu lớp học.");
+            return;
+          }
+          if (!imported.security) {
+            imported.security = { ...appData.security };
+          }
+          appData = imported;
+          persist();
+          renderStudentSelect();
+          renderAll();
+          alert("Đã khôi phục dữ liệu từ file JSON thành công!");
+        } catch (err) {
+          alert("Không đọc được file JSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function resetDemoData() {
+      if (!canEdit) return;
+      if (!confirm("Khôi phục lại dữ liệu mẫu ban đầu? Dữ liệu bạn tự nhập sẽ bị ghi đè.")) return;
+      const currentSecurity = { ...appData.security };
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      appData.security = currentSecurity;
+      persist();
+      renderStudentSelect();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
