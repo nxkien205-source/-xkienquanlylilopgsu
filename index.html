@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hệ thống Quản lý Lớp học & Chấm bài (Đồng bộ trực tuyến)</title>
+  <title>Hệ thống Quản lý Lớp học &amp; Chấm bài</title>
+  <!-- Firebase Compat SDK cho Đăng nhập Gmail & Đồng bộ Firestore thời gian thực -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-page: #f4f5f7;
@@ -98,6 +102,54 @@
     .sync-badge.error {
       background: #fee2e2;
       color: #b91c1c;
+    }
+
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      transition: all 0.15s;
+    }
+
+    .btn-google:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 20px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e40af;
+    }
+
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #2563eb;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .student-selector {
@@ -795,6 +847,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .att-row {
@@ -875,10 +928,26 @@
     <div class="topbar-left">
       <div class="app-title">📚 Quản Lý Lớp Học</div>
 
-      <div class="cloud-sync-box">
-        <span id="syncStatusBadge" class="sync-badge">💾 Chưa kết nối đồng bộ chung</span>
-        <button class="btn" style="padding: 5px 10px; font-size: 12px;" onclick="syncFromCloud(true)" title="Tải lại dữ liệu mới nhất từ máy chủ">🔄 Làm mới</button>
-        <button class="btn edit-only" style="padding: 5px 10px; font-size: 12px;" onclick="openCloudSetupModal()" title="Cài đặt đồng bộ tự động">☁️ Cài đặt đồng bộ</button>
+      <!-- KHU VỰC ĐĂNG NHẬP GMAIL & SAO LƯU ĐÁM MÂY -->
+      <div class="cloud-sync-box" id="gmailSyncBox">
+        <span id="syncStatusBadge" class="sync-badge">💾 Lưu trên trình duyệt</span>
+
+        <button type="button" id="googleLoginBtn" class="btn-google" onclick="handleGoogleLoginClick()" title="Đăng nhập Gmail để tự động sao lưu và đồng bộ mọi trình duyệt">
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Đăng nhập Gmail</span>
+        </button>
+
+        <div id="loggedInUserBox" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span class="user-chip" title="Tài khoản Gmail đang sao lưu">
+            <img id="userAvatarImg" class="user-avatar" src="" alt="" style="display:none;">
+            <span id="userAvatarFallback" class="user-avatar">G</span>
+            <span id="userEmailText">user@gmail.com</span>
+          </span>
+          <button type="button" class="btn" style="padding: 4px 9px; font-size: 12px;" onclick="manualSyncNow()" title="Đồng bộ dữ liệu giữa máy này và Gmail">🔄 Đồng bộ</button>
+          <button type="button" class="btn btn-danger-outline" style="padding: 4px 9px; font-size: 12px;" onclick="signOutGoogle()">Đăng xuất</button>
+        </div>
+
+        <button type="button" class="btn" style="padding: 5px 10px; font-size: 12px;" onclick="openCloudSetupModal()" title="Cài đặt Firebase Gmail & Sao lưu">☁️ Cấu hình Gmail</button>
       </div>
 
       <div class="student-selector">
@@ -917,56 +986,62 @@
 
   <div class="sessions-grid" id="sessionsGrid"></div>
 
+  <!-- MODAL: CẤU HÌNH ĐĂNG NHẬP GMAIL & ĐỒNG BỘ ĐÁM MÂY -->
   <div class="modal-backdrop" id="cloudSetupModal">
     <div class="modal" style="max-width: 660px;">
       <div class="modal-header">
-        <h3>☁️ Cài đặt Đồng bộ Chung (Giáo viên sửa → Học sinh thấy ngay)</h3>
+        <h3>☁️ Đăng nhập Gmail &amp; Đồng bộ Dữ liệu Đa trình duyệt</h3>
         <button class="close-modal" onclick="closeModal('cloudSetupModal')">&times;</button>
       </div>
-      <div class="guide-box">
-        <strong>Cách hoạt động:</strong> Dùng chính <strong>Google Sheets + Apps Script</strong> của bạn làm kho dữ liệu chung miễn phí. Giáo viên sửa bài hay học sinh nộp bài trên bất kỳ máy nào đều tự động cập nhật ngay lập tức mà <strong>không cần đăng nhập Google hay gửi file JSON</strong>.
-        <ol style="margin-top:8px;">
-          <li>Mở <a href="https://sheets.new" target="_blank" style="color:#1d4ed8; font-weight:600;">sheets.new</a> để tạo 1 file Google Sheets trống mới (đặt tên <code>DuLieuLopHoc</code>).</li>
-          <li>Trên thanh menu Google Sheets, chọn <strong>Tiện ích mở rộng (Extensions)</strong> → <strong>Apps Script</strong>.</li>
-          <li>Xóa hết code cũ trong khung soạn thảo và dán đoạn mã dưới đây vào:
-            <div class="code-copy-box" id="appsScriptCodeBox">function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var val = sheet.getRange("A1").getValue();
-  return ContentService.createTextOutput(val || "{}").setMimeType(ContentService.MimeType.JSON);
-}
 
-function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  sheet.getRange("A1").setValue(e.postData.contents);
-  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
-}</div>
-            <button type="button" class="btn" style="padding:4px 10px; font-size:11.5px;" onclick="copyAppsScriptCode()">📋 Copy đoạn mã Apps Script</button>
-          </li>
-          <li style="margin-top:6px;">Bấm nút xanh <strong>Triển khai (Deploy)</strong> góc trên bên phải → <strong>Tùy chọn triển khai mới (New deployment)</strong>.</li>
-          <li>Bấm biểu tượng bánh răng chọn <strong>Ứng dụng web (Web app)</strong>:
-            <br>• <em>Thực thi dưới dạng (Execute as):</em> <strong>Tôi (Me)</strong>
-            <br>• <em>Người có quyền truy cập (Who has access):</em> <strong>Bất kỳ ai (Anyone)</strong>
-          </li>
-          <li>Bấm <strong>Triển khai (Deploy)</strong> → Cấp quyền truy cập → Copy đường link <strong>Web app URL</strong> (đuôi <code>/exec</code>) dán vào ô bên dưới.</li>
+      <div id="activeSyncControls" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; padding:12px 14px; border-radius:8px; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:700; color:#166534; margin-bottom:8px;">
+          ✅ Đã kết nối tài khoản Gmail: <span id="modalConnectedEmail"></span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="font-size:12px;" onclick="forcePushToGmail()">⬆️ Sao lưu dữ liệu máy này lên Gmail</button>
+          <button type="button" class="btn btn-blue" style="font-size:12px;" onclick="forcePullFromGmail()">⬇️ Tải dữ liệu từ Gmail về máy này</button>
+        </div>
+      </div>
+
+      <div class="guide-box">
+        <strong>Cách bật nút "Đăng nhập Gmail" miễn phí trong 2 phút (Firebase):</strong>
+        <ol style="margin-top:6px;">
+          <li>Vào <a href="https://console.firebase.google.com/" target="_blank" style="color:#1d4ed8; font-weight:600;">console.firebase.google.com</a> → Tạo dự án mới (tắt Google Analytics cho nhanh).</li>
+          <li>Vào <strong>Build → Authentication → Sign-in method</strong> → Bật <strong>Google</strong> → Save. Sau đó sang tab <strong>Settings → Authorized domains</strong> → Thêm tên miền <code>nxkien205-source.github.io</code>.</li>
+          <li>Vào <strong>Build → Firestore Database → Create database</strong> → Chọn <strong>Start in test mode</strong> → Create.</li>
+          <li>Vào <strong>Project settings (⚙️) → Your apps → Web (&lt;/&gt;)</strong> → Copy toàn bộ đoạn <code>const firebaseConfig = { ... };</code> và dán vào ô bên dưới:</li>
         </ol>
       </div>
-      <form onsubmit="saveCloudSyncUrl(event)">
+
+      <form onsubmit="saveFirebaseConfig(event)">
         <div class="form-field">
-          <label>Đường link Google Apps Script Web App URL (đuôi /exec):</label>
-          <input type="url" id="cloudApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" required>
+          <label>Dán đoạn mã <code>firebaseConfig</code> từ Firebase Console vào đây:</label>
+          <textarea id="firebaseConfigPasteInput" style="min-height:110px; font-family:monospace; font-size:12px;" placeholder='const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.firebasestorage.app",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+};'></textarea>
         </div>
-        <div style="font-size:12px; color:#b45309; background:#fffbeb; padding:8px 10px; border-radius:6px; border:1px solid #fde68a; margin-bottom:10px;">
-          💡 <strong>Mẹo để học sinh mở link trên máy khác cũng tự kết nối luôn:</strong> Sau khi có link <code>/exec</code>, bạn dán link đó vào dòng <code>const DEFAULT_CLOUD_SYNC_URL = "...";</code> trong file <code>index.html</code> trên GitHub để mọi học sinh mở web là tự động nhận dữ liệu ngay!
+
+        <div class="form-field">
+          <label>Email giáo viên (tự động mở quyền sửa khi đăng nhập đúng Gmail này - tùy chọn):</label>
+          <input type="email" id="ownerEmailInput" placeholder="nxkien205@gmail.com">
         </div>
+
         <div class="modal-footer">
-          <button type="button" class="btn btn-danger-outline" style="margin-right:auto;" onclick="disconnectCloudSync()">Ngắt kết nối</button>
+          <button type="button" class="btn btn-danger-outline" style="margin-right:auto;" onclick="clearFirebaseConfig()">Xóa cấu hình</button>
           <button type="button" class="btn" onclick="closeModal('cloudSetupModal')">Đóng</button>
-          <button type="submit" class="btn btn-primary">Lưu & Đồng bộ ngay</button>
+          <button type="submit" class="btn btn-primary">Lưu &amp; Đăng nhập Gmail ngay</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- MODAL: THÊM / SỬA BUỔI HỌC -->
   <div class="modal-backdrop" id="sessionModal">
     <div class="modal">
       <div class="modal-header">
@@ -997,11 +1072,11 @@ function doPost(e) {
             <input type="text" id="fDate" placeholder="19/12/2026">
           </div>
           <div class="form-field">
-            <label>Khung giờ & Hình thức</label>
+            <label>Khung giờ &amp; Hình thức</label>
             <input type="text" id="fTimeMode" placeholder="19:30–21:30 · Online">
           </div>
           <div class="form-field form-full">
-            <label>Mục tiêu & nội dung học</label>
+            <label>Mục tiêu &amp; nội dung học</label>
             <textarea id="fContent" placeholder="A. HỆ THỐNG KIẾN THỨC (30 phút)..."></textarea>
           </div>
           <div class="form-field">
@@ -1033,6 +1108,7 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- MODAL: LÊN LỊCH NHIỀU BUỔI -->
   <div class="modal-backdrop" id="batchSessionModal">
     <div class="modal" style="max-width: 560px;">
       <div class="modal-header">
@@ -1063,7 +1139,7 @@ function doPost(e) {
             </select>
           </div>
           <div class="form-field">
-            <label>Khung giờ & Hình thức</label>
+            <label>Khung giờ &amp; Hình thức</label>
             <input type="text" id="bTimeMode" value="15:00–17:00 · Online" oninput="updateBatchPreview()">
           </div>
           <div class="form-field">
@@ -1094,6 +1170,7 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- MODAL: NỘP BÀI TẬP -->
   <div class="modal-backdrop" id="submitHwModal">
     <div class="modal" style="max-width: 520px;">
       <div class="modal-header">
@@ -1131,12 +1208,14 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- LIGHTBOX XEM ẢNH -->
   <div class="modal-backdrop" id="imageViewerModal" onclick="closeModal('imageViewerModal')">
     <div style="max-width: 90vw; max-height: 90vh; text-align: center;">
       <img id="lightboxImg" src="" style="max-width: 100%; max-height: 85vh; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
     </div>
   </div>
 
+  <!-- MODAL: MỞ KHÓA MẬT MÃ -->
   <div class="modal-backdrop" id="unlockModal">
     <div class="modal" style="max-width: 380px;">
       <div class="modal-header">
@@ -1157,10 +1236,11 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- MODAL: ĐỔI MẬT MÃ -->
   <div class="modal-backdrop" id="pinSettingsModal">
     <div class="modal" style="max-width: 420px;">
       <div class="modal-header">
-        <h3>🔑 Cài đặt mật mã & Quyền sửa</h3>
+        <h3>🔑 Cài đặt mật mã &amp; Quyền sửa</h3>
         <button class="close-modal" onclick="closeModal('pinSettingsModal')">&times;</button>
       </div>
       <form onsubmit="savePinSettings(event)">
@@ -1190,6 +1270,7 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- MODAL: ĐIỂM DANH -->
   <div class="modal-backdrop" id="attendanceModal">
     <div class="modal" style="max-width: 460px;">
       <div class="modal-header">
@@ -1203,6 +1284,7 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- MODAL: THÊM HỌC SINH -->
   <div class="modal-backdrop" id="studentModal">
     <div class="modal" style="max-width: 400px;">
       <div class="modal-header">
@@ -1222,6 +1304,7 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- MODAL: DANH SÁCH HỌC SINH -->
   <div class="modal-backdrop" id="manageStudentsModal">
     <div class="modal" style="max-width: 460px;">
       <div class="modal-header">
@@ -1237,17 +1320,29 @@ function doPost(e) {
   </div>
 
   <script>
-    const DEFAULT_CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxHZ3Dz6GRdE4xGRw_3Lu2TkljHhuRtZgzbGk-eeleUplAOhUNtTm-xRb8UFpWTIqc-/exec";
+    // =========================================================================
+    // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY NẾU MUỐN MỌI TRÌNH DUYỆT TỰ KẾT NỐI:
+    // =========================================================================
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
 
-    const STORAGE_KEY = "lms_class_manager_v9";
-    const CLOUD_URL_STORAGE_KEY = "lms_cloud_sync_url";
+    const DEFAULT_OWNER_EMAIL = "nxkien205@gmail.com";
+    const STORAGE_KEY = "lms_class_manager_v10";
+    const FB_CONFIG_STORAGE_KEY = "lms_firebase_config_v1";
+    const OWNER_EMAIL_STORAGE_KEY = "lms_owner_email_v1";
     const SESSION_UNLOCK_KEY = "lms_edit_unlocked";
 
     const DEFAULT_DATA = {
       updatedAt: 0,
       security: {
         pin: "1234",
-        defaultReadOnly: true
+        defaultReadOnly: false
       },
       students: [
         { id: "hs1", name: "Nguyễn Minh Khôi" },
@@ -1326,21 +1421,38 @@ function doPost(e) {
       }
     };
 
+    let hasLocalStorageRecord = false;
     let appData = loadLocalData();
     let selectedSessionFilter = "ALL";
-    let canEdit = false;
+    let canEdit = true;
     let tempSubImages = [];
-    let pushTimer = null;
-    let isSyncingNow = false;
 
-    function getCloudSyncUrl() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const paramUrl = urlParams.get("sync");
-      if (paramUrl) {
-        localStorage.setItem(CLOUD_URL_STORAGE_KEY, paramUrl.trim());
-        return paramUrl.trim();
+    // Firebase State
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let pushDebounceTimer = null;
+    let isApplyingRemote = false;
+
+    function getStoredFirebaseConfig() {
+      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+        return DEFAULT_FIREBASE_CONFIG;
       }
-      return DEFAULT_CLOUD_SYNC_URL || localStorage.getItem(CLOUD_URL_STORAGE_KEY) || "";
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return null;
+    }
+
+    function getOwnerEmail() {
+      return localStorage.getItem(OWNER_EMAIL_STORAGE_KEY) || DEFAULT_OWNER_EMAIL || "";
     }
 
     function setSyncStatus(state, text) {
@@ -1355,129 +1467,340 @@ function doPost(e) {
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (!parsed.security) {
-            parsed.security = { pin: "1234", defaultReadOnly: true };
+          if (parsed && Array.isArray(parsed.sessions) && Array.isArray(parsed.students)) {
+            hasLocalStorageRecord = true;
+            if (!parsed.security) {
+              parsed.security = { pin: "1234", defaultReadOnly: false };
+            }
+            return parsed;
           }
-          return parsed;
         } catch (e) {
           console.error(e);
         }
       }
+      hasLocalStorageRecord = false;
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
     function persist() {
+      if (isApplyingRemote) return;
       appData.updatedAt = Date.now();
+      hasLocalStorageRecord = true;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       } catch (e) {
-        alert("Dung lượng lưu trữ trình duyệt đã đầy (do ảnh quá lớn). Hãy dùng link Drive hoặc ảnh dung lượng nhỏ hơn.");
+        alert("Bộ nhớ trình duyệt đầy (do ảnh đính kèm quá lớn). Hãy dùng link Google Drive hoặc ảnh nhẹ hơn.");
       }
 
-      const syncUrl = getCloudSyncUrl();
-      if (syncUrl) {
-        setSyncStatus("syncing", "⏳ Đang lưu lên lớp học chung...");
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => {
-          pushToCloud();
-        }, 400);
+      if (currentUser && fbDb) {
+        setSyncStatus("syncing", "⏳ Đang sao lưu lên Gmail...");
+        clearTimeout(pushDebounceTimer);
+        pushDebounceTimer = setTimeout(() => {
+          pushDataToFirestore(false);
+        }, 450);
       }
     }
 
-    async function pushToCloud() {
-      const syncUrl = getCloudSyncUrl();
-      if (!syncUrl) return;
-      isSyncingNow = true;
+    // =========================================================================
+    // FIREBASE GMAIL AUTH & CROSS-BROWSER REALTIME SYNC
+    // =========================================================================
+    function initFirebaseIfConfigured() {
+      const cfg = getStoredFirebaseConfig();
+      if (!cfg || !cfg.apiKey) {
+        setSyncStatus("", "💾 Lưu trên trình duyệt");
+        return false;
+      }
+
       try {
-        await fetch(syncUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(appData)
+        if (typeof firebase === "undefined") {
+          setSyncStatus("error", "⚠️ Không tải được thư viện Google");
+          return false;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+
+        fbAuth.onAuthStateChanged(async (user) => {
+          currentUser = user;
+          updateAuthUI();
+          if (user) {
+            await onUserSignedIn(user);
+          } else {
+            if (unsubscribeSnapshot) {
+              unsubscribeSnapshot();
+              unsubscribeSnapshot = null;
+            }
+            setSyncStatus("", "☁️ Sẵn sàng đăng nhập Gmail");
+          }
+        });
+        return true;
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setSyncStatus("error", "⚠️ Lỗi cấu hình Firebase");
+        return false;
+      }
+    }
+
+    function updateAuthUI() {
+      const loginBtn = document.getElementById("googleLoginBtn");
+      const loggedBox = document.getElementById("loggedInUserBox");
+      const activeSyncBox = document.getElementById("activeSyncControls");
+
+      if (currentUser) {
+        loginBtn.style.display = "none";
+        loggedBox.style.display = "inline-flex";
+        document.getElementById("userEmailText").textContent = currentUser.email || "Tài khoản Gmail";
+
+        const avatarImg = document.getElementById("userAvatarImg");
+        const avatarFallback = document.getElementById("userAvatarFallback");
+        if (currentUser.photoURL) {
+          avatarImg.src = currentUser.photoURL;
+          avatarImg.style.display = "inline-block";
+          avatarFallback.style.display = "none";
+        } else {
+          avatarImg.style.display = "none";
+          avatarFallback.style.display = "inline-flex";
+          avatarFallback.textContent = (currentUser.email || "G").charAt(0).toUpperCase();
+        }
+
+        if (activeSyncBox) {
+          activeSyncBox.style.display = "block";
+          document.getElementById("modalConnectedEmail").textContent = currentUser.email || "";
+        }
+
+        const ownerEmail = getOwnerEmail().trim().toLowerCase();
+        if (ownerEmail && currentUser.email && currentUser.email.toLowerCase() === ownerEmail) {
+          canEdit = true;
+          sessionStorage.setItem(SESSION_UNLOCK_KEY, "true");
+          renderAll();
+        }
+      } else {
+        loginBtn.style.display = "inline-flex";
+        loggedBox.style.display = "none";
+        if (activeSyncBox) activeSyncBox.style.display = "none";
+      }
+    }
+
+    async function handleGoogleLoginClick() {
+      const cfg = getStoredFirebaseConfig();
+      if (!cfg || !cfg.apiKey) {
+        openCloudSetupModal();
+        return;
+      }
+      if (!fbAuth) {
+        const ok = initFirebaseIfConfigured();
+        if (!ok) return;
+      }
+      try {
+        setSyncStatus("syncing", "⏳ Đang mở đăng nhập Gmail...");
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await fbAuth.signInWithPopup(provider);
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        setSyncStatus("error", "⚠️ Đăng nhập Gmail thất bại");
+        if (err.code === "auth/unauthorized-domain") {
+          alert("Tên miền trang web chưa được cấp quyền trong Firebase!\nHãy vào Firebase Console → Authentication → Settings → Authorized domains và thêm: " + window.location.hostname);
+        } else if (err.code !== "auth/popup-closed-by-user") {
+          alert("Lỗi đăng nhập Gmail: " + err.message);
+        }
+      }
+    }
+
+    async function signOutGoogle() {
+      if (!fbAuth) return;
+      await fbAuth.signOut();
+      setSyncStatus("", "💾 Đã đăng xuất Gmail");
+    }
+
+    async function onUserSignedIn(user) {
+      if (!fbDb || !user) return;
+      setSyncStatus("syncing", "⏳ Đang kiểm tra bản sao lưu Gmail...");
+      const docRef = fbDb.collection("class_backups").doc(user.uid);
+
+      try {
+        const snap = await docRef.get();
+        if (snap.exists && snap.data() && snap.data().payload) {
+          const remoteData = snap.data().payload;
+          const remoteTime = remoteData.updatedAt || 0;
+          const localTime = hasLocalStorageRecord ? (appData.updatedAt || 0) : 0;
+
+          // Nếu mở trên trình duyệt khác (chưa có dữ liệu cục bộ) HOẶC bản trên Gmail mới hơn -> tải về ngay
+          if (!hasLocalStorageRecord || remoteTime >= localTime) {
+            applyRemoteData(remoteData);
+            const now = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            setSyncStatus("synced", "☁️ Đã đồng bộ Gmail (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ")");
+          } else {
+            // Máy hiện tại có chỉnh sửa mới hơn -> đẩy lên Gmail
+            await pushDataToFirestore(false);
+          }
+        } else {
+          // Lần đầu đăng nhập Gmail, chưa có bản sao lưu trên mây -> tự động sao lưu ngay
+          await pushDataToFirestore(false);
+        }
+
+        // Lắng nghe thay đổi thời gian thực từ các trình duyệt khác cùng đăng nhập Gmail này
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        unsubscribeSnapshot = docRef.onSnapshot((liveSnap) => {
+          if (!liveSnap.exists || !liveSnap.data() || !liveSnap.data().payload) return;
+          const liveData = liveSnap.data().payload;
+          const liveTime = liveData.updatedAt || 0;
+          const currentLocalTime = appData.updatedAt || 0;
+          if (liveTime > currentLocalTime) {
+            applyRemoteData(liveData);
+            const now = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            setSyncStatus("synced", "☁️ Đã cập nhật từ Gmail (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ")");
+          }
+        });
+      } catch (err) {
+        console.error("Firestore sync error:", err);
+        setSyncStatus("error", "⚠️ Lỗi quyền Firestore (kiểm tra Rules)");
+      }
+    }
+
+    function applyRemoteData(remoteData) {
+      if (!remoteData || !Array.isArray(remoteData.sessions) || !Array.isArray(remoteData.students)) return;
+      isApplyingRemote = true;
+      try {
+        if (!remoteData.security) {
+          remoteData.security = { pin: "1234", defaultReadOnly: false };
+        }
+        appData = remoteData;
+        hasLocalStorageRecord = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        renderStudentSelect();
+        renderAll();
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+
+    async function pushDataToFirestore(showAlert = false) {
+      if (!fbDb || !currentUser) return;
+      setSyncStatus("syncing", "⏳ Đang sao lưu lên Gmail...");
+      try {
+        if (!appData.updatedAt) appData.updatedAt = Date.now();
+        await fbDb.collection("class_backups").doc(currentUser.uid).set({
+          email: currentUser.email || "",
+          updatedAt: appData.updatedAt,
+          payload: appData
         });
         const now = new Date();
         const pad = n => String(n).padStart(2, "0");
-        setSyncStatus("synced", "☁️ Đã đồng bộ (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + ")");
+        setSyncStatus("synced", "☁️ Đã sao lưu Gmail (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + ")");
+        if (showAlert) alert("Đã sao lưu toàn bộ dữ liệu lên Gmail (" + currentUser.email + ") thành công!");
       } catch (err) {
-        console.error("Push to cloud failed:", err);
-        setSyncStatus("error", "⚠️ Lỗi gửi dữ liệu đồng bộ");
-      } finally {
-        isSyncingNow = false;
+        console.error("Push Firestore error:", err);
+        setSyncStatus("error", "⚠️ Lỗi sao lưu lên Gmail");
+        if (showAlert) alert("Không thể sao lưu lên Gmail: " + err.message);
       }
     }
 
-    async function syncFromCloud(showFeedback = false) {
-      const syncUrl = getCloudSyncUrl();
-      if (!syncUrl) {
-        setSyncStatus("", "💾 Lưu tạm trên trình duyệt này");
+    async function forcePushToGmail() {
+      if (!currentUser) {
+        alert("Vui lòng đăng nhập Gmail trước.");
         return;
       }
-      if (isSyncingNow) return;
-      isSyncingNow = true;
-      if (showFeedback) {
-        setSyncStatus("syncing", "⏳ Đang tải dữ liệu mới...");
+      appData.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      await pushDataToFirestore(true);
+    }
+
+    async function forcePullFromGmail() {
+      if (!fbDb || !currentUser) {
+        alert("Vui lòng đăng nhập Gmail trước.");
+        return;
       }
+      setSyncStatus("syncing", "⏳ Đang tải dữ liệu từ Gmail...");
       try {
-        const res = await fetch(syncUrl + (syncUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const remoteData = await res.json();
-
-        if (remoteData && remoteData.sessions && remoteData.students) {
-          if (!remoteData.security) {
-            remoteData.security = { pin: "1234", defaultReadOnly: true };
-          }
-          const localTime = appData.updatedAt || 0;
-          const remoteTime = remoteData.updatedAt || 0;
-
-          if (remoteTime >= localTime || showFeedback) {
-            appData = remoteData;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            renderStudentSelect();
-            renderAll();
-          }
+        const snap = await fbDb.collection("class_backups").doc(currentUser.uid).get();
+        if (snap.exists && snap.data() && snap.data().payload) {
+          applyRemoteData(snap.data().payload);
           const now = new Date();
           const pad = n => String(n).padStart(2, "0");
-          setSyncStatus("synced", "☁️ Đã đồng bộ (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ")");
+          setSyncStatus("synced", "☁️ Đã khôi phục từ Gmail (" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ")");
+          alert("Đã tải dữ liệu mới nhất từ Gmail về trình duyệt này!");
         } else {
-          isSyncingNow = false;
-          await pushToCloud();
-          return;
+          alert("Tài khoản Gmail này chưa có bản sao lưu nào trên đám mây.");
+          setSyncStatus("", "☁️ Chưa có bản sao lưu");
         }
       } catch (err) {
-        console.error("Sync from cloud error:", err);
-        setSyncStatus("error", "⚠️ Chưa kết nối được máy chủ đồng bộ");
-      } finally {
-        isSyncingNow = false;
+        console.error(err);
+        setSyncStatus("error", "⚠️ Lỗi tải dữ liệu từ Gmail");
+        alert("Lỗi khi tải dữ liệu: " + err.message);
       }
+    }
+
+    async function manualSyncNow() {
+      if (!currentUser) {
+        handleGoogleLoginClick();
+        return;
+      }
+      await onUserSignedIn(currentUser);
     }
 
     function openCloudSetupModal() {
-      document.getElementById("cloudApiUrlInput").value = getCloudSyncUrl();
+      const existing = getStoredFirebaseConfig();
+      if (existing && existing.apiKey) {
+        document.getElementById("firebaseConfigPasteInput").value =
+          "const firebaseConfig = " + JSON.stringify(existing, null, 2) + ";";
+      } else {
+        document.getElementById("firebaseConfigPasteInput").value = "";
+      }
+      document.getElementById("ownerEmailInput").value = getOwnerEmail();
       document.getElementById("cloudSetupModal").classList.add("open");
     }
 
-    function copyAppsScriptCode() {
-      const code = document.getElementById("appsScriptCodeBox").textContent;
-      navigator.clipboard.writeText(code).then(() => {
-        alert("Đã copy đoạn mã Apps Script! Bạn chỉ cần dán (Ctrl+V) vào Google Apps Script.");
+    function parseFirebaseSnippet(rawText) {
+      const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+      const extracted = {};
+      keys.forEach(k => {
+        const regex = new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']');
+        const m = rawText.match(regex);
+        if (m && m[1]) {
+          extracted[k] = m[1].trim();
+        }
       });
+      return extracted;
     }
 
-    function saveCloudSyncUrl(e) {
+    function saveFirebaseConfig(e) {
       e.preventDefault();
-      const url = document.getElementById("cloudApiUrlInput").value.trim();
-      localStorage.setItem(CLOUD_URL_STORAGE_KEY, url);
+      const raw = document.getElementById("firebaseConfigPasteInput").value.trim();
+      const ownerEmail = document.getElementById("ownerEmailInput").value.trim();
+      if (ownerEmail) {
+        localStorage.setItem(OWNER_EMAIL_STORAGE_KEY, ownerEmail);
+      }
+
+      const parsed = parseFirebaseSnippet(raw);
+      if (!parsed.apiKey || !parsed.projectId) {
+        alert("Không tìm thấy apiKey hoặc projectId trong đoạn mã bạn dán. Vui lòng copy đầy đủ khối const firebaseConfig = { ... }; từ Firebase Console.");
+        return;
+      }
+
+      localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
       closeModal("cloudSetupModal");
-      syncFromCloud(true);
+
+      if (!fbAuth) {
+        initFirebaseIfConfigured();
+      }
+      handleGoogleLoginClick();
     }
 
-    function disconnectCloudSync() {
-      if (!confirm("Ngắt kết nối đồng bộ chung trên trình duyệt này?")) return;
-      localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
+    function clearFirebaseConfig() {
+      if (!confirm("Xóa cấu hình Firebase khỏi trình duyệt này?")) return;
+      localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
       closeModal("cloudSetupModal");
-      setSyncStatus("", "💾 Lưu tạm trên trình duyệt này");
+      setSyncStatus("", "💾 Lưu trên trình duyệt");
     }
 
+    // =========================================================================
+    // PERMISSIONS & CORE APP LOGIC
+    // =========================================================================
     function initPermission() {
       if (!appData.security.defaultReadOnly) {
         canEdit = true;
@@ -1490,16 +1813,7 @@ function doPost(e) {
       initPermission();
       renderStudentSelect();
       renderAll();
-      syncFromCloud(true);
-
-      setInterval(() => {
-        const anyModalOpen = document.querySelector(".modal-backdrop.open");
-        const activeTag = document.activeElement ? document.activeElement.tagName : "";
-        const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
-        if (!anyModalOpen && !isTyping && getCloudSyncUrl()) {
-          syncFromCloud(false);
-        }
-      }, 15000);
+      initFirebaseIfConfigured();
     }
 
     function renderAll() {
@@ -1792,11 +2106,11 @@ function doPost(e) {
               adminActionsHtml +
             '</div>' +
             '<div>' +
-              '<div class="section-label">Mục tiêu & nội dung học</div>' +
+              '<div class="section-label">Mục tiêu &amp; nội dung học</div>' +
               '<div class="curriculum-box">' + escapeHtml(s.content || "Chưa cập nhật nội dung.") + '</div>' +
             '</div>' +
             '<div>' +
-              '<div class="section-label">Tài liệu & liên kết buổi học</div>' +
+              '<div class="section-label">Tài liệu &amp; liên kết buổi học</div>' +
               '<div class="pills-row">' +
                 renderPill("📄 Tài liệu", s.docLink, "Chưa gắn link tài liệu") +
                 renderPill("🔗 Link lớp học", s.classLink, "Chưa gắn link lớp học") +
@@ -1827,7 +2141,7 @@ function doPost(e) {
             '</div>' +
             '<div class="grading-panel">' +
               '<div class="grading-header">' +
-                '<span class="grading-title">Chấm bài & đánh giá</span>' +
+                '<span class="grading-title">Chấm bài &amp; đánh giá</span>' +
                 (studentId ? '<span class="attendance-tag ' + attClass + '">' + ev.attendance + '</span>' : '<span style="font-size:11.5px; color:#d9534f;">Chưa có học sinh</span>') +
               '</div>' +
               '<div class="grading-inputs">' +
@@ -1861,7 +2175,7 @@ function doPost(e) {
             '<div class="add-next-icon">+</div>' +
             '<div class="add-next-title">Thêm Buổi học thứ ' + nextInfo.nextNum + '</div>' +
             '<div class="add-next-desc">' +
-              'Tự động gợi ý ngày kế tiếp (' + (nextInfo.nextDateStr || "chưa có ngày") + '), giữ nguyên khung giờ & link phòng học, hoặc lên lịch hàng loạt nhiều buổi cùng lúc.' +
+              'Tự động gợi ý ngày kế tiếp (' + (nextInfo.nextDateStr || "chưa có ngày") + '), giữ nguyên khung giờ &amp; link phòng học, hoặc lên lịch hàng loạt nhiều buổi cùng lúc.' +
             '</div>' +
             '<div class="add-next-btns">' +
               '<button class="btn btn-primary" onclick="openNextSessionModal()">+ Thêm 1 buổi tiếp theo</button>' +
