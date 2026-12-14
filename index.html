@@ -1288,7 +1288,7 @@
     // Dán Google Client ID của bạn vào đây 1 lần duy nhất (nếu muốn chia sẻ sẵn cho mọi người không cần tự nhập)
     const DEFAULT_GOOGLE_CLIENT_ID = "";
 
-    const STORAGE_KEY = "lms_class_manager_v7";
+    const STORAGE_KEY = "lms_class_manager_v8";
     const CLIENT_ID_STORAGE_KEY = "lms_google_client_id";
     const LAST_GMAIL_HINT_KEY = "lms_last_gmail_email";
     const SESSION_UNLOCK_KEY = "lms_edit_unlocked";
@@ -1312,14 +1312,16 @@
           sessionNum: 7,
           date: "12/12/2026",
           timeMode: "15:00–17:00 · Online",
-          content: `A. HỆ THỐNG KIẾN THỨC (75 phút)
-1. Khái niệm vectơ, hai vectơ bằng nhau, cùng phương và cùng hướng (20 phút).
-2. Tổng, hiệu hai vectơ, tích của vectơ với một số và biểu diễn vectơ (25 phút).
-3. Tọa độ vectơ, tọa độ điểm và các phép toán vectơ trong mặt phẳng (30 phút).
-B. LUYỆN TẬP TỔNG HỢP (30 phút)
-Tìm tọa độ, tính tích vô hướng, xác định góc hoặc chứng minh vuông góc.
-C. KIỂM TRA NHANH VÀ CHỮA BÀI (15 phút)
-Phân biệt điều kiện cùng phương và vuông góc. Chữa các lỗi tính toán thường gặp.`,
+          content: [
+            "A. HỆ THỐNG KIẾN THỨC (75 phút)",
+            "1. Khái niệm vectơ, hai vectơ bằng nhau, cùng phương và cùng hướng (20 phút).",
+            "2. Tổng, hiệu hai vectơ, tích của vectơ với một số và biểu diễn vectơ (25 phút).",
+            "3. Tọa độ vectơ, tọa độ điểm và các phép toán vectơ trong mặt phẳng (30 phút).",
+            "B. LUYỆN TẬP TỔNG HỢP (30 phút)",
+            "Tìm tọa độ, tính tích vô hướng, xác định góc hoặc chứng minh vuông góc.",
+            "C. KIỂM TRA NHANH VÀ CHỮA BÀI (15 phút)",
+            "Phân biệt điều kiện cùng phương và vuông góc. Chữa các lỗi tính toán thường gặp."
+          ].join("\n"),
           docLink: "https://drive.google.com",
           classLink: "https://meet.google.com",
           videoLink: "",
@@ -1333,13 +1335,15 @@ Phân biệt điều kiện cùng phương và vuông góc. Chữa các lỗi t�
           sessionNum: 4,
           date: "9/12/2026",
           timeMode: "20:00–22:00 · Online",
-          content: `A. CHỮA BÀI VÀ ÔN KIẾN THỨC (15 phút)
-Chữa các câu còn vướng trong phần trắc nghiệm và câu 1–5 phần đúng/sai. Nhắc lại công thức tích vô hướng và điều kiện vuông góc.
-B. PHÂN LOẠI VÀ PHƯƠNG PHÁP GIẢI BÀI TẬP
-Dạng 2: Biểu thức tọa độ của tích vô hướng (50 phút). Tính tích vô hướng, xác định góc và dùng điều kiện vuông góc để tìm tọa độ hoặc tham số.
-Dạng 3: Toán thực tế (40 phút). Tính công của lực từ độ lớn lực, độ dịch chuyển và góc. Luyện bài tìm góc khi biết tích vô hướng và độ dài hai vectơ.
-C. LUYỆN TẬP (15 phút)
-Làm một câu tọa độ và một câu thực tế, chữa cách xác định góc và đổi đơn vị.`,
+          content: [
+            "A. CHỮA BÀI VÀ ÔN KIẾN THỨC (15 phút)",
+            "Chữa các câu còn vướng trong phần trắc nghiệm và câu 1–5 phần đúng/sai. Nhắc lại công thức tích vô hướng và điều kiện vuông góc.",
+            "B. PHÂN LOẠI VÀ PHƯƠNG PHÁP GIẢI BÀI TẬP",
+            "Dạng 2: Biểu thức tọa độ của tích vô hướng (50 phút). Tính tích vô hướng, xác định góc và dùng điều kiện vuông góc để tìm tọa độ hoặc tham số.",
+            "Dạng 3: Toán thực tế (40 phút). Tính công của lực từ độ lớn lực, độ dịch chuyển và góc. Luyện bài tìm góc khi biết tích vô hướng và độ dài hai vectơ.",
+            "C. LUYỆN TẬP (15 phút)",
+            "Làm một câu tọa độ và một câu thực tế, chữa cách xác định góc và đổi đơn vị."
+          ].join("\n"),
           docLink: "https://drive.google.com",
           classLink: "https://meet.google.com",
           videoLink: "",
@@ -1417,7 +1421,6 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
         alert("Dung lượng lưu trữ trình duyệt đã đầy (do ảnh quá lớn). Hãy dùng link Drive hoặc ảnh dung lượng nhỏ hơn.");
       }
 
-      // If signed in with Gmail, automatically save to Google Drive in background
       if (googleAccessToken) {
         setSyncStatus("syncing", "⏳ Đang tự lưu vào Gmail...");
         clearTimeout(saveTimer);
@@ -1427,7 +1430,6 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       }
     }
 
-    // Google Identity Services Sign-In
     function handleGoogleSignInClick() {
       if (window.location.protocol === "file:") {
         openGoogleClientModal();
@@ -1468,7 +1470,6 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
     async function onGoogleSignedIn() {
       setSyncStatus("syncing", "⏳ Đang tải dữ liệu từ Gmail...");
       try {
-        // 1. Fetch user's Gmail address & avatar
         const profileRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
           headers: { Authorization: "Bearer " + googleAccessToken }
         });
@@ -1480,17 +1481,15 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
           updateGoogleAuthUI();
         }
 
-        // 2. Find existing auto-save file in this Gmail's Drive
-        const q = encodeURIComponent(`name = '${DRIVE_SAVE_FILENAME}' and trashed = false`);
-        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`, {
+        const q = encodeURIComponent("name = '" + DRIVE_SAVE_FILENAME + "' and trashed = false");
+        const searchRes = await fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&fields=files(id,name,modifiedTime)&spaces=drive", {
           headers: { Authorization: "Bearer " + googleAccessToken }
         });
         const searchData = await searchRes.json();
 
         if (searchData.files && searchData.files.length > 0) {
           driveFileId = searchData.files[0].id;
-          // Download saved data from this Gmail
-          const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+          const fileRes = await fetch("https://www.googleapis.com/drive/v3/files/" + driveFileId + "?alt=media", {
             headers: { Authorization: "Bearer " + googleAccessToken }
           });
           if (fileRes.ok) {
@@ -1509,7 +1508,6 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
           }
         }
 
-        // 3. First time this Gmail logs in -> create initial save file automatically
         await saveToUserGoogleDrive();
       } catch (err) {
         console.error("Google Drive sync error:", err);
@@ -1522,8 +1520,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       try {
         const contentStr = JSON.stringify(appData);
         if (driveFileId) {
-          // Update existing file in Gmail Drive
-          const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+          const res = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + driveFileId + "?uploadType=media", {
             method: "PATCH",
             headers: {
               Authorization: "Bearer " + googleAccessToken,
@@ -1541,28 +1538,20 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
             setSyncStatus("synced", "☁️ Đã tự lưu vào Gmail");
           }
         } else {
-          // Create new file in Gmail Drive
           const metadata = {
             name: DRIVE_SAVE_FILENAME,
             mimeType: "application/json"
           };
           const boundary = "-------314159265358979323846";
-          const delimiter = "
---" + boundary + "
-";
-          const closeDelim = "
---" + boundary + "--";
+          const delimiter = "\r\n--" + boundary + "\r\n";
+          const closeDelim = "\r\n--" + boundary + "--";
 
           const multipartBody =
             delimiter +
-            "Content-Type: application/json; charset=UTF-8
-
-" +
+            "Content-Type: application/json; charset=UTF-8\r\n\r\n" +
             JSON.stringify(metadata) +
             delimiter +
-            "Content-Type: application/json
-
-" +
+            "Content-Type: application/json\r\n\r\n" +
             contentStr +
             closeDelim;
 
@@ -1570,7 +1559,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
             method: "POST",
             headers: {
               Authorization: "Bearer " + googleAccessToken,
-              "Content-Type": `multipart/related; boundary="${boundary}"`
+              "Content-Type": "multipart/related; boundary=\"" + boundary + "\""
             },
             body: multipartBody
           });
@@ -1618,7 +1607,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
         signInBtn.style.display = "inline-flex";
         userPill.style.display = "none";
         document.getElementById("googleSignInBtnText").textContent = lastEmail
-          ? `Tiếp tục với ${lastEmail}`
+          ? "Tiếp tục với " + lastEmail
           : "Đăng nhập bằng Gmail";
       }
     }
@@ -1664,7 +1653,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       renderSessions();
     }
 
-    // Date Helpers for Smart Next Session
+    // Date Helpers
     function parseVNDate(str) {
       if (!str) return null;
       const parts = str.trim().split("/");
@@ -1678,7 +1667,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
 
     function formatVNDate(dt) {
       const pad = n => String(n).padStart(2, "0");
-      return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()}`;
+      return pad(dt.getDate()) + "/" + pad(dt.getMonth() + 1) + "/" + dt.getFullYear();
     }
 
     function addDays(dt, days) {
@@ -1801,17 +1790,17 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
         selectedSessionFilter = "ALL";
       }
 
-      let html = `<button class="session-tab ${selectedSessionFilter === 'ALL' ? 'active' : ''}" onclick="selectSessionFilter('ALL')">Tất cả các buổi (${appData.sessions.length})</button>`;
+      let html = '<button class="session-tab ' + (selectedSessionFilter === 'ALL' ? 'active' : '') + '" onclick="selectSessionFilter(\'ALL\')">Tất cả các buổi (' + appData.sessions.length + ')</button>';
 
-      html += appData.sessions.map(s => `
-        <button class="session-tab ${selectedSessionFilter === s.id ? 'active' : ''}" onclick="selectSessionFilter('${s.id}')">
-          Buổi ${s.sessionNum}: ${escapeHtml(s.title)}
-        </button>
-      `).join("");
+      html += appData.sessions.map(s =>
+        '<button class="session-tab ' + (selectedSessionFilter === s.id ? 'active' : '') + '" onclick="selectSessionFilter(\'' + s.id + '\')">' +
+        'Buổi ' + s.sessionNum + ': ' + escapeHtml(s.title) +
+        '</button>'
+      ).join("");
 
       if (canEdit) {
         const nextInfo = getNextSessionDefaults();
-        html += `<button class="session-tab-add" onclick="openNextSessionModal()">+ Buổi ${nextInfo.nextNum}</button>`;
+        html += '<button class="session-tab-add" onclick="openNextSessionModal()">+ Buổi ' + nextInfo.nextNum + '</button>';
       }
 
       container.innerHTML = html;
@@ -1843,11 +1832,11 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       const select = document.getElementById("studentSelect");
       const prev = select.value;
       if (appData.students.length === 0) {
-        select.innerHTML = `<option value="">-- Chưa có học sinh --</option>`;
+        select.innerHTML = '<option value="">-- Chưa có học sinh --</option>';
         return;
       }
       select.innerHTML = appData.students.map(st =>
-        `<option value="${st.id}">${escapeHtml(st.name)}</option>`
+        '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>'
       ).join("");
       if (prev && appData.students.some(s => s.id === prev)) {
         select.value = prev;
@@ -1858,7 +1847,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       if (!studentId) {
         return { attendance: "Có mặt", score: "", completion: "", attitude: "100", comment: "", submission: null };
       }
-      const key = `${sessionId}_${studentId}`;
+      const key = sessionId + "_" + studentId;
       if (!appData.evaluations[key]) {
         appData.evaluations[key] = {
           attendance: "Có mặt",
@@ -1887,7 +1876,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       }
 
       if (visibleSessions.length === 0 && !canEdit) {
-        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:#7a828e; background:#fff; border-radius:12px; border:1px solid #e2e5ec;">Chưa có buổi học nào.</div>`;
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:40px; color:#7a828e; background:#fff; border-radius:12px; border:1px solid #e2e5ec;">Chưa có buổi học nào.</div>';
         return;
       }
 
@@ -1899,148 +1888,134 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
         const attClass = ev.attendance === "Vắng" ? "absent" : (ev.attendance === "Muộn" ? "late" : "");
         const badgeClass = s.status === "Dự kiến" ? "upcoming" : "";
 
-        const adminActionsHtml = canEdit ? `
-          <div class="card-actions">
-            <button class="action-link" onclick="openAttendance('${s.id}')">Điểm danh</button>
-            <button class="action-link" onclick="createNextFromSession('${s.id}')" title="Tạo buổi tiếp theo kế thừa lịch & link lớp">Tạo buổi tiếp</button>
-            <button class="action-link" onclick="openSessionModal('${s.id}')">Sửa</button>
-            <button class="action-link delete" onclick="deleteSession('${s.id}')">Xóa</button>
-          </div>
-        ` : "";
+        const adminActionsHtml = canEdit ?
+          '<div class="card-actions">' +
+            '<button class="action-link" onclick="openAttendance(\'' + s.id + '\')">Điểm danh</button>' +
+            '<button class="action-link" onclick="createNextFromSession(\'' + s.id + '\')" title="Tạo buổi tiếp theo kế thừa lịch & link lớp">Tạo buổi tiếp</button>' +
+            '<button class="action-link" onclick="openSessionModal(\'' + s.id + '\')">Sửa</button>' +
+            '<button class="action-link delete" onclick="deleteSession(\'' + s.id + '\')">Xóa</button>' +
+          '</div>' : "";
 
-        const saveRowHtml = canEdit ? `
-          <div class="save-row">
-            <button class="btn-save" onclick="saveEvaluation('${s.id}')" ${!studentId ? "disabled style='opacity:0.5;cursor:not-allowed;'" : ""}>Lưu đánh giá</button>
-            <span class="save-feedback" id="fb_${s.id}">✓ Đã lưu đánh giá!</span>
-          </div>
-        ` : "";
+        const saveRowHtml = canEdit ?
+          '<div class="save-row">' +
+            '<button class="btn-save" onclick="saveEvaluation(\'' + s.id + '\')" ' + (!studentId ? "disabled style='opacity:0.5;cursor:not-allowed;'" : "") + '>Lưu đánh giá</button>' +
+            '<span class="save-feedback" id="fb_' + s.id + '">✓ Đã lưu đánh giá!</span>' +
+          '</div>' : "";
 
         let submissionContentHtml = "";
         if (sub && (sub.link || sub.note || (sub.images && sub.images.length > 0))) {
           const linkHtml = sub.link
-            ? `<div style="margin-bottom:4px;">🔗 <strong>Link bài làm:</strong> <a href="${escapeHtml(sub.link)}" target="_blank" style="color:#1d4ed8; word-break:break-all;">${escapeHtml(sub.link)}</a></div>`
+            ? '<div style="margin-bottom:4px;">🔗 <strong>Link bài làm:</strong> <a href="' + escapeHtml(sub.link) + '" target="_blank" style="color:#1d4ed8; word-break:break-all;">' + escapeHtml(sub.link) + '</a></div>'
             : "";
           const noteHtml = sub.note
-            ? `<div style="white-space:pre-line;">📝 <strong>Ghi chú:</strong> ${escapeHtml(sub.note)}</div>`
+            ? '<div style="white-space:pre-line;">📝 <strong>Ghi chú:</strong> ' + escapeHtml(sub.note) + '</div>'
             : "";
           const imgsHtml = (sub.images && sub.images.length > 0)
-            ? `<div class="sub-images">${sub.images.map(src => `<img src="${src}" class="sub-thumb" title="Bấm để phóng to" onclick="viewImage('${src}')">`).join("")}</div>`
+            ? '<div class="sub-images">' + sub.images.map(src => '<img src="' + src + '" class="sub-thumb" title="Bấm để phóng to" onclick="viewImage(\'' + src + '\')">').join("") + '</div>'
             : "";
 
-          submissionContentHtml = `
-            <div class="sub-preview">
-              ${linkHtml}
-              ${noteHtml}
-              ${imgsHtml}
-              <div class="sub-meta-time">🕒 Nộp lúc: ${escapeHtml(sub.submittedAt || "")}</div>
-            </div>
-          `;
+          submissionContentHtml =
+            '<div class="sub-preview">' +
+              linkHtml +
+              noteHtml +
+              imgsHtml +
+              '<div class="sub-meta-time">🕒 Nộp lúc: ' + escapeHtml(sub.submittedAt || "") + '</div>' +
+            '</div>';
         } else {
-          submissionContentHtml = `<div class="sub-preview-empty">Học sinh chưa nộp bài cho buổi học này.</div>`;
+          submissionContentHtml = '<div class="sub-preview-empty">Học sinh chưa nộp bài cho buổi học này.</div>';
         }
 
-        return `
-          <div class="session-card">
-            <div class="card-header">
-              <div class="title-group">
-                <div class="session-title">${escapeHtml(s.title)}</div>
-                <span class="status-badge ${badgeClass}">${escapeHtml(s.status)}</span>
-                <div class="session-meta">Buổi học thứ ${s.sessionNum}, ${escapeHtml(s.date)} · ${escapeHtml(s.timeMode)}</div>
-              </div>
-              ${adminActionsHtml}
-            </div>
+        const videoHtml = s.videoLink
+          ? '<a class="pill-btn" href="' + s.videoLink + '" target="_blank">🎬 Video buổi học</a>'
+          : '<span class="pill-btn muted">🎬 Video buổi học · chưa cập nhật</span>';
 
-            <div>
-              <div class="section-label">Mục tiêu & nội dung học</div>
-              <div class="curriculum-box">${escapeHtml(s.content || "Chưa cập nhật nội dung.")}</div>
-            </div>
-
-            <div>
-              <div class="section-label">Tài liệu & liên kết buổi học</div>
-              <div class="pills-row">
-                ${renderPill("📄 Tài liệu", s.docLink, "Chưa gắn link tài liệu")}
-                ${renderPill("🔗 Link lớp học", s.classLink, "Chưa gắn link lớp học")}
-                ${s.videoLink
-                  ? `<a class="pill-btn" href="${s.videoLink}" target="_blank">🎬 Video buổi học</a>`
-                  : `<span class="pill-btn muted">🎬 Video buổi học · chưa cập nhật</span>`
-                }
-              </div>
-            </div>
-
-            <div>
-              <div class="section-label">Đề bài</div>
-              <div class="pills-row">
-                ${renderPill("📌 Link đề bài", s.examLink, "Chưa gắn link đề bài")}
-              </div>
-            </div>
-
-            <div>
-              <div class="section-label">Bài tập về nhà</div>
-              <div class="hw-box ${s.homework ? 'has-content' : ''}">
-                ${s.homework ? escapeHtml(s.homework) : "Chưa giao bài tập"}
-              </div>
-            </div>
-
-            <!-- Student Homework Submission Section -->
-            <div class="submission-panel">
-              <div class="sub-header">
-                <span class="sub-title">📤 Bài nộp của học sinh</span>
-                <span class="sub-status ${sub ? 'submitted' : ''}">${sub ? '✓ Đã nộp bài' : 'Chưa nộp'}</span>
-              </div>
-              ${submissionContentHtml}
-              <button class="btn btn-blue" style="padding: 5px 12px; font-size: 12px;" onclick="openSubmitHwModal('${s.id}')" ${!studentId ? "disabled" : ""}>
-                ${sub ? '✏️ Cập nhật bài nộp' : '📤 Nộp bài tập'}
-              </button>
-            </div>
-
-            <!-- Grading & Evaluation Section -->
-            <div class="grading-panel">
-              <div class="grading-header">
-                <span class="grading-title">Chấm bài & đánh giá</span>
-                ${studentId ? `<span class="attendance-tag ${attClass}">${ev.attendance}</span>` : `<span style="font-size:11.5px; color:#d9534f;">Chưa có học sinh</span>`}
-              </div>
-
-              <div class="grading-inputs">
-                <div class="input-group">
-                  <label>Điểm BTVN (/10)</label>
-                  <input type="number" step="0.25" min="0" max="10" id="score_${s.id}" value="${escapeHtml(ev.score)}" placeholder="${canEdit ? 'VD: 8.5' : 'Chưa chấm'}" ${inputsDisabled}>
-                </div>
-                <div class="input-group">
-                  <label>Hoàn thành BTVN (VD: 9/10, 14/20...)</label>
-                  <input type="text" id="comp_${s.id}" value="${escapeHtml(ev.completion)}" placeholder="${canEdit ? 'VD: 9/10' : 'Chưa cập nhật'}" ${inputsDisabled}>
-                </div>
-                <div class="input-group">
-                  <label>Thái độ trên lớp (%)</label>
-                  <input type="number" min="0" max="100" id="att_${s.id}" value="${escapeHtml(ev.attitude)}" placeholder="100" ${inputsDisabled}>
-                </div>
-              </div>
-
-              <div class="comment-group">
-                <label>Nhận xét</label>
-                <textarea id="cmt_${s.id}" placeholder="${canEdit ? 'Nhận xét cho học sinh...' : 'Chưa có nhận xét'}" ${inputsDisabled}>${escapeHtml(ev.comment)}</textarea>
-              </div>
-
-              ${saveRowHtml}
-            </div>
-          </div>
-        `;
+        return (
+          '<div class="session-card">' +
+            '<div class="card-header">' +
+              '<div class="title-group">' +
+                '<div class="session-title">' + escapeHtml(s.title) + '</div>' +
+                '<span class="status-badge ' + badgeClass + '">' + escapeHtml(s.status) + '</span>' +
+                '<div class="session-meta">Buổi học thứ ' + s.sessionNum + ', ' + escapeHtml(s.date) + ' · ' + escapeHtml(s.timeMode) + '</div>' +
+              '</div>' +
+              adminActionsHtml +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Mục tiêu & nội dung học</div>' +
+              '<div class="curriculum-box">' + escapeHtml(s.content || "Chưa cập nhật nội dung.") + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Tài liệu & liên kết buổi học</div>' +
+              '<div class="pills-row">' +
+                renderPill("📄 Tài liệu", s.docLink, "Chưa gắn link tài liệu") +
+                renderPill("🔗 Link lớp học", s.classLink, "Chưa gắn link lớp học") +
+                videoHtml +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Đề bài</div>' +
+              '<div class="pills-row">' +
+                renderPill("📌 Link đề bài", s.examLink, "Chưa gắn link đề bài") +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="section-label">Bài tập về nhà</div>' +
+              '<div class="hw-box ' + (s.homework ? 'has-content' : '') + '">' +
+                (s.homework ? escapeHtml(s.homework) : "Chưa giao bài tập") +
+              '</div>' +
+            '</div>' +
+            '<div class="submission-panel">' +
+              '<div class="sub-header">' +
+                '<span class="sub-title">📤 Bài nộp của học sinh</span>' +
+                '<span class="sub-status ' + (sub ? 'submitted' : '') + '">' + (sub ? '✓ Đã nộp bài' : 'Chưa nộp') + '</span>' +
+              '</div>' +
+              submissionContentHtml +
+              '<button class="btn btn-blue" style="padding: 5px 12px; font-size: 12px;" onclick="openSubmitHwModal(\'' + s.id + '\')" ' + (!studentId ? "disabled" : "") + '>' +
+                (sub ? '✏️ Cập nhật bài nộp' : '📤 Nộp bài tập') +
+              '</button>' +
+            '</div>' +
+            '<div class="grading-panel">' +
+              '<div class="grading-header">' +
+                '<span class="grading-title">Chấm bài & đánh giá</span>' +
+                (studentId ? '<span class="attendance-tag ' + attClass + '">' + ev.attendance + '</span>' : '<span style="font-size:11.5px; color:#d9534f;">Chưa có học sinh</span>') +
+              '</div>' +
+              '<div class="grading-inputs">' +
+                '<div class="input-group">' +
+                  '<label>Điểm BTVN (/10)</label>' +
+                  '<input type="number" step="0.25" min="0" max="10" id="score_' + s.id + '" value="' + escapeHtml(ev.score) + '" placeholder="' + (canEdit ? 'VD: 8.5' : 'Chưa chấm') + '" ' + inputsDisabled + '>' +
+                '</div>' +
+                '<div class="input-group">' +
+                  '<label>Hoàn thành BTVN (VD: 9/10, 14/20...)</label>' +
+                  '<input type="text" id="comp_' + s.id + '" value="' + escapeHtml(ev.completion) + '" placeholder="' + (canEdit ? 'VD: 9/10' : 'Chưa cập nhật') + '" ' + inputsDisabled + '>' +
+                '</div>' +
+                '<div class="input-group">' +
+                  '<label>Thái độ trên lớp (%)</label>' +
+                  '<input type="number" min="0" max="100" id="att_' + s.id + '" value="' + escapeHtml(ev.attitude) + '" placeholder="100" ' + inputsDisabled + '>' +
+                '</div>' +
+              '</div>' +
+              '<div class="comment-group">' +
+                '<label>Nhận xét</label>' +
+                '<textarea id="cmt_' + s.id + '" placeholder="' + (canEdit ? 'Nhận xét cho học sinh...' : 'Chưa có nhận xét') + '" ' + inputsDisabled + '>' + escapeHtml(ev.comment) + '</textarea>' +
+              '</div>' +
+              saveRowHtml +
+            '</div>' +
+          '</div>'
+        );
       }).join("");
 
       if (canEdit) {
         const nextInfo = getNextSessionDefaults();
-        cardsHtml += `
-          <div class="add-next-card">
-            <div class="add-next-icon">+</div>
-            <div class="add-next-title">Thêm Buổi học thứ ${nextInfo.nextNum}</div>
-            <div class="add-next-desc">
-              Tự động gợi ý ngày kế tiếp (${nextInfo.nextDateStr || "chưa có ngày"}), giữ nguyên khung giờ & link phòng học, hoặc lên lịch hàng loạt nhiều buổi cùng lúc.
-            </div>
-            <div class="add-next-btns">
-              <button class="btn btn-primary" onclick="openNextSessionModal()">+ Thêm 1 buổi tiếp theo</button>
-              <button class="btn btn-blue" onclick="openBatchSessionModal()">📅 Lên lịch nhiều buổi</button>
-            </div>
-          </div>
-        `;
+        cardsHtml +=
+          '<div class="add-next-card">' +
+            '<div class="add-next-icon">+</div>' +
+            '<div class="add-next-title">Thêm Buổi học thứ ' + nextInfo.nextNum + '</div>' +
+            '<div class="add-next-desc">' +
+              'Tự động gợi ý ngày kế tiếp (' + (nextInfo.nextDateStr || "chưa có ngày") + '), giữ nguyên khung giờ & link phòng học, hoặc lên lịch hàng loạt nhiều buổi cùng lúc.' +
+            '</div>' +
+            '<div class="add-next-btns">' +
+              '<button class="btn btn-primary" onclick="openNextSessionModal()">+ Thêm 1 buổi tiếp theo</button>' +
+              '<button class="btn btn-blue" onclick="openBatchSessionModal()">📅 Lên lịch nhiều buổi</button>' +
+            '</div>' +
+          '</div>';
       }
 
       grid.innerHTML = cardsHtml;
@@ -2048,12 +2023,11 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
 
     function renderPill(label, url, emptyTip) {
       if (url) {
-        return `<a class="pill-btn" href="${url}" target="_blank">${label}</a>`;
+        return '<a class="pill-btn" href="' + url + '" target="_blank">' + label + '</a>';
       }
-      return `<span class="pill-btn muted" title="${emptyTip}">${label}</span>`;
+      return '<span class="pill-btn muted" title="' + emptyTip + '">' + label + '</span>';
     }
 
-    // Add Next Session
     function openNextSessionModal() {
       if (!canEdit) return;
       const modal = document.getElementById("sessionModal");
@@ -2061,7 +2035,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       document.getElementById("sessionForm").reset();
 
       const nextInfo = getNextSessionDefaults();
-      titleEl.textContent = `Thêm buổi học tiếp theo (Buổi ${nextInfo.nextNum})`;
+      titleEl.textContent = "Thêm buổi học tiếp theo (Buổi " + nextInfo.nextNum + ")";
       document.getElementById("editSessionId").value = "";
       document.getElementById("fSessionNum").value = nextInfo.nextNum;
       document.getElementById("fDate").value = nextInfo.nextDateStr;
@@ -2084,7 +2058,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
 
       const modal = document.getElementById("sessionModal");
       document.getElementById("sessionForm").reset();
-      document.getElementById("sessionModalTitle").textContent = `Tạo buổi tiếp theo từ Buổi ${orig.sessionNum}`;
+      document.getElementById("sessionModalTitle").textContent = "Tạo buổi tiếp theo từ Buổi " + orig.sessionNum;
       document.getElementById("editSessionId").value = "";
       document.getElementById("fTitle").value = orig.title + " (TIẾP THEO)";
       document.getElementById("fStatus").value = "Dự kiến";
@@ -2098,7 +2072,6 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       modal.classList.add("open");
     }
 
-    // Batch Create Next Sessions
     function openBatchSessionModal() {
       if (!canEdit) return;
       const nextInfo = getNextSessionDefaults();
@@ -2157,9 +2130,9 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       const previewBox = document.getElementById("batchPreviewBox");
       const list = generateBatchList();
       previewBox.innerHTML = list.map(item =>
-        `<div style="padding: 3px 0; border-bottom: 1px dashed #e2e8f0;">
-          <strong>Buổi ${item.sessionNum}:</strong> ${escapeHtml(item.title)} — <span style="color:#64748b;">${escapeHtml(item.date)} (${escapeHtml(item.timeMode)})</span>
-        </div>`
+        '<div style="padding: 3px 0; border-bottom: 1px dashed #e2e8f0;">' +
+          '<strong>Buổi ' + item.sessionNum + ':</strong> ' + escapeHtml(item.title) + ' — <span style="color:#64748b;">' + escapeHtml(item.date) + ' (' + escapeHtml(item.timeMode) + ')</span>' +
+        '</div>'
       ).join("");
     }
 
@@ -2174,7 +2147,6 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       renderAll();
     }
 
-    // Session CRUD
     function openSessionModal(sessionId = null) {
       if (!canEdit) return;
       if (!sessionId) {
@@ -2261,7 +2233,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       const ev = getEval(sessionId, studentId);
 
       document.getElementById("subSessionId").value = sessionId;
-      document.getElementById("subModalTitle").textContent = `📤 Nộp bài: ${s.title}`;
+      document.getElementById("subModalTitle").textContent = "📤 Nộp bài: " + s.title;
       document.getElementById("subStudentName").textContent = st ? st.name : "";
       document.getElementById("subImagesInput").value = "";
 
@@ -2325,12 +2297,12 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
 
     function renderTempSubImages() {
       const container = document.getElementById("subImagesPreview");
-      container.innerHTML = tempSubImages.map((src, idx) => `
-        <div class="preview-img-item">
-          <img src="${src}" class="sub-thumb" onclick="viewImage('${src}')">
-          <button type="button" class="remove-img-btn" onclick="removeTempImage(${idx})">&times;</button>
-        </div>
-      `).join("");
+      container.innerHTML = tempSubImages.map((src, idx) =>
+        '<div class="preview-img-item">' +
+          '<img src="' + src + '" class="sub-thumb" onclick="viewImage(\'' + src + '\')">' +
+          '<button type="button" class="remove-img-btn" onclick="removeTempImage(' + idx + ')">&times;</button>' +
+        '</div>'
+      ).join("");
     }
 
     function removeTempImage(idx) {
@@ -2354,7 +2326,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
 
       const now = new Date();
       const pad = n => String(n).padStart(2, "0");
-      const timeStr = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const timeStr = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
 
       const ev = getEval(sessionId, studentId);
       ev.submission = {
@@ -2390,20 +2362,20 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       if (!canEdit) return;
       const studentId = document.getElementById("studentSelect").value;
       if (!studentId) return;
-      const key = `${sessionId}_${studentId}`;
+      const key = sessionId + "_" + studentId;
       const existing = getEval(sessionId, studentId);
 
       appData.evaluations[key] = {
         attendance: existing.attendance,
-        score: document.getElementById(`score_${sessionId}`).value,
-        completion: document.getElementById(`comp_${sessionId}`).value,
-        attitude: document.getElementById(`att_${sessionId}`).value,
-        comment: document.getElementById(`cmt_${sessionId}`).value,
+        score: document.getElementById("score_" + sessionId).value,
+        completion: document.getElementById("comp_" + sessionId).value,
+        attitude: document.getElementById("att_" + sessionId).value,
+        comment: document.getElementById("cmt_" + sessionId).value,
         submission: existing.submission || null
       };
 
       persist();
-      const fb = document.getElementById(`fb_${sessionId}`);
+      const fb = document.getElementById("fb_" + sessionId);
       if (fb) {
         fb.style.opacity = "1";
         setTimeout(() => { fb.style.opacity = "0"; }, 2000);
@@ -2414,24 +2386,24 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
     function openAttendance(sessionId) {
       if (!canEdit) return;
       const s = appData.sessions.find(item => item.id === sessionId);
-      document.getElementById("attModalTitle").textContent = `Điểm danh: ${s.title}`;
+      document.getElementById("attModalTitle").textContent = "Điểm danh: " + s.title;
 
       const list = document.getElementById("attendanceList");
       if (appData.students.length === 0) {
-        list.innerHTML = `<p style="color:#7a828e; font-size:13px; padding:12px 0;">Chưa có học sinh nào trong danh sách.</p>`;
+        list.innerHTML = '<p style="color:#7a828e; font-size:13px; padding:12px 0;">Chưa có học sinh nào trong danh sách.</p>';
       } else {
         list.innerHTML = appData.students.map(st => {
           const ev = getEval(sessionId, st.id);
-          return `
-            <div class="att-row">
-              <strong>${escapeHtml(st.name)}</strong>
-              <select onchange="updateAttendance('${sessionId}', '${st.id}', this.value)" style="padding:5px 10px; border-radius:6px; border:1px solid #dcdfe6;">
-                <option value="Có mặt" ${ev.attendance === "Có mặt" ? "selected" : ""}>Có mặt</option>
-                <option value="Muộn" ${ev.attendance === "Muộn" ? "selected" : ""}>Đi muộn</option>
-                <option value="Vắng" ${ev.attendance === "Vắng" ? "selected" : ""}>Vắng mặt</option>
-              </select>
-            </div>
-          `;
+          return (
+            '<div class="att-row">' +
+              '<strong>' + escapeHtml(st.name) + '</strong>' +
+              '<select onchange="updateAttendance(\'' + sessionId + '\', \'' + st.id + '\', this.value)" style="padding:5px 10px; border-radius:6px; border:1px solid #dcdfe6;">' +
+                '<option value="Có mặt" ' + (ev.attendance === "Có mặt" ? "selected" : "") + '>Có mặt</option>' +
+                '<option value="Muộn" ' + (ev.attendance === "Muộn" ? "selected" : "") + '>Đi muộn</option>' +
+                '<option value="Vắng" ' + (ev.attendance === "Vắng" ? "selected" : "") + '>Vắng mặt</option>' +
+              '</select>' +
+            '</div>'
+          );
         }).join("");
       }
 
@@ -2479,15 +2451,15 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
     function renderManageStudentsList() {
       const container = document.getElementById("manageStudentsList");
       if (appData.students.length === 0) {
-        container.innerHTML = `<p style="color:#7a828e; font-size:13px; padding:12px 0;">Chưa có học sinh nào trong lớp.</p>`;
+        container.innerHTML = '<p style="color:#7a828e; font-size:13px; padding:12px 0;">Chưa có học sinh nào trong lớp.</p>';
         return;
       }
-      container.innerHTML = appData.students.map((st, idx) => `
-        <div class="att-row">
-          <span><strong>${idx + 1}.</strong> ${escapeHtml(st.name)}</span>
-          <button class="btn btn-danger-outline" style="padding: 4px 10px; font-size: 12px;" onclick="deleteStudentById('${st.id}')">Xóa</button>
-        </div>
-      `).join("");
+      container.innerHTML = appData.students.map((st, idx) =>
+        '<div class="att-row">' +
+          '<span><strong>' + (idx + 1) + '.</strong> ' + escapeHtml(st.name) + '</span>' +
+          '<button class="btn btn-danger-outline" style="padding: 4px 10px; font-size: 12px;" onclick="deleteStudentById(\'' + st.id + '\')">Xóa</button>' +
+        '</div>'
+      ).join("");
     }
 
     function deleteCurrentStudent() {
@@ -2505,7 +2477,7 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       if (!canEdit) return;
       const st = appData.students.find(s => s.id === studentId);
       if (!st) return;
-      if (!confirm(`Bạn có chắc muốn xóa học sinh "${st.name}" và toàn bộ điểm/bài nộp/nhận xét của học sinh này không?`)) {
+      if (!confirm('Bạn có chắc muốn xóa học sinh "' + st.name + '" và toàn bộ điểm/bài nộp/nhận xét của học sinh này không?')) {
         return;
       }
 
@@ -2528,7 +2500,6 @@ Làm một câu tọa độ và một câu thực tế, chữa cách xác địn
       document.getElementById(id).classList.remove("open");
     }
 
-    // Export & Import JSON Backup
     function exportData() {
       if (!canEdit) return;
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
