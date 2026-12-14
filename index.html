@@ -1643,10 +1643,10 @@ function doPost(e) {
         selectedSessionFilter = "ALL";
       }
 
-      let html = '<button class="session-tab ' + (selectedSessionFilter === 'ALL' ? 'active' : '') + '" onclick="selectSessionFilter('ALL')">Tất cả các buổi (' + appData.sessions.length + ')</button>';
+      let html = '<button class="session-tab ' + (selectedSessionFilter === 'ALL' ? 'active' : '') + '" onclick="selectSessionFilter(\'ALL\')">Tất cả các buổi (' + appData.sessions.length + ')</button>';
 
       html += appData.sessions.map(s =>
-        '<button class="session-tab ' + (selectedSessionFilter === s.id ? 'active' : '') + '" onclick="selectSessionFilter('' + s.id + '')">' +
+        '<button class="session-tab ' + (selectedSessionFilter === s.id ? 'active' : '') + '" onclick="selectSessionFilter(\'' + s.id + '\')">' +
         'Buổi ' + s.sessionNum + ': ' + escapeHtml(s.title) +
         '</button>'
       ).join("");
@@ -1742,15 +1742,15 @@ function doPost(e) {
 
         const adminActionsHtml = canEdit ?
           '<div class="card-actions">' +
-            '<button class="action-link" onclick="openAttendance('' + s.id + '')">Điểm danh</button>' +
-            '<button class="action-link" onclick="createNextFromSession('' + s.id + '')" title="Tạo buổi tiếp theo kế thừa lịch & link lớp">Tạo buổi tiếp</button>' +
-            '<button class="action-link" onclick="openSessionModal('' + s.id + '')">Sửa</button>' +
-            '<button class="action-link delete" onclick="deleteSession('' + s.id + '')">Xóa</button>' +
+            '<button class="action-link" onclick="openAttendance(\'' + s.id + '\')">Điểm danh</button>' +
+            '<button class="action-link" onclick="createNextFromSession(\'' + s.id + '\')" title="Tạo buổi tiếp theo kế thừa lịch & link lớp">Tạo buổi tiếp</button>' +
+            '<button class="action-link" onclick="openSessionModal(\'' + s.id + '\')">Sửa</button>' +
+            '<button class="action-link delete" onclick="deleteSession(\'' + s.id + '\')">Xóa</button>' +
           '</div>' : "";
 
         const saveRowHtml = canEdit ?
           '<div class="save-row">' +
-            '<button class="btn-save" onclick="saveEvaluation('' + s.id + '')" ' + (!studentId ? "disabled style='opacity:0.5;cursor:not-allowed;'" : "") + '>Lưu đánh giá</button>' +
+            '<button class="btn-save" onclick="saveEvaluation(\'' + s.id + '\')" ' + (!studentId ? "disabled style='opacity:0.5;cursor:not-allowed;'" : "") + '>Lưu đánh giá</button>' +
             '<span class="save-feedback" id="fb_' + s.id + '">✓ Đã lưu đánh giá!</span>' +
           '</div>' : "";
 
@@ -1763,7 +1763,7 @@ function doPost(e) {
             ? '<div style="white-space:pre-line;">📝 <strong>Ghi chú:</strong> ' + escapeHtml(sub.note) + '</div>'
             : "";
           const imgsHtml = (sub.images && sub.images.length > 0)
-            ? '<div class="sub-images">' + sub.images.map(src => '<img src="' + src + '" class="sub-thumb" title="Bấm để phóng to" onclick="viewImage('' + src + '')">').join("") + '</div>'
+            ? '<div class="sub-images">' + sub.images.map(src => '<img src="' + src + '" class="sub-thumb" title="Bấm để phóng to" onclick="viewImage(\'' + src + '\')">').join("") + '</div>'
             : "";
 
           submissionContentHtml =
@@ -1821,7 +1821,7 @@ function doPost(e) {
                 '<span class="sub-status ' + (sub ? 'submitted' : '') + '">' + (sub ? '✓ Đã nộp bài' : 'Chưa nộp') + '</span>' +
               '</div>' +
               submissionContentHtml +
-              '<button class="btn btn-blue" style="padding: 5px 12px; font-size: 12px;" onclick="openSubmitHwModal('' + s.id + '')" ' + (!studentId ? "disabled" : "") + '>' +
+              '<button class="btn btn-blue" style="padding: 5px 12px; font-size: 12px;" onclick="openSubmitHwModal(\'' + s.id + '\')" ' + (!studentId ? "disabled" : "") + '>' +
                 (sub ? '✏️ Cập nhật bài nộp' : '📤 Nộp bài tập') +
               '</button>' +
             '</div>' +
@@ -2150,7 +2150,7 @@ function doPost(e) {
       const container = document.getElementById("subImagesPreview");
       container.innerHTML = tempSubImages.map((src, idx) =>
         '<div class="preview-img-item">' +
-          '<img src="' + src + '" class="sub-thumb" onclick="viewImage('' + src + '')">' +
+          '<img src="' + src + '" class="sub-thumb" onclick="viewImage(\'' + src + '\')">' +
           '<button type="button" class="remove-img-btn" onclick="removeTempImage(' + idx + ')">&times;</button>' +
         '</div>'
       ).join("");
@@ -2246,7 +2246,7 @@ function doPost(e) {
           return (
             '<div class="att-row">' +
               '<strong>' + escapeHtml(st.name) + '</strong>' +
-              '<select onchange="updateAttendance('' + sessionId + '', '' + st.id + '', this.value)" style="padding:5px 10px; border-radius:6px; border:1px solid #dcdfe6;">' +
+              '<select onchange="updateAttendance(\'' + sessionId + '\', \'' + st.id + '\', this.value)" style="padding:5px 10px; border-radius:6px; border:1px solid #dcdfe6;">' +
                 '<option value="Có mặt" ' + (ev.attendance === "Có mặt" ? "selected" : "") + '>Có mặt</option>' +
                 '<option value="Muộn" ' + (ev.attendance === "Muộn" ? "selected" : "") + '>Đi muộn</option>' +
                 '<option value="Vắng" ' + (ev.attendance === "Vắng" ? "selected" : "") + '>Vắng mặt</option>' +
@@ -2305,7 +2305,7 @@ function doPost(e) {
       container.innerHTML = appData.students.map((st, idx) =>
         '<div class="att-row">' +
           '<span><strong>' + (idx + 1) + '.</strong> ' + escapeHtml(st.name) + '</span>' +
-          '<button class="btn btn-danger-outline" style="padding: 4px 10px; font-size: 12px;" onclick="deleteStudentById('' + st.id + '')">Xóa</button>' +
+          '<button class="btn btn-danger-outline" style="padding: 4px 10px; font-size: 12px;" onclick="deleteStudentById(\'' + st.id + '\')">Xóa</button>' +
         '</div>'
       ).join("");
     }
